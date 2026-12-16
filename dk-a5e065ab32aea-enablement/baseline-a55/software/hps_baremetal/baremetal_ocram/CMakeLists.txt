@@ -10,7 +10,7 @@ include(FetchContent)
 FetchContent_Declare(
     baremetal
     GIT_REPOSITORY https://github.com/altera-fpga/baremetal-drivers.git
-    GIT_TAG        66bdcc347564c5698a8997169bce83a31647d618 
+    GIT_TAG        dc5aa8847399679bec01676ee1c63c0b870ddd9c
 )
 FetchContent_GetProperties(baremetal)
 if(NOT baremetal_POPULATED)

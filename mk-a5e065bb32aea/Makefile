@@ -26,8 +26,8 @@ HOSTNAME := $(shell hostname)
 PLATFORM_NAME ?= $(lastword $(subst /, ,$(abspath $(THIS_MK_DIR))))
 
 # Set defaults
-INSTALL_ROOT_BINARIES ?= $(THIS_MK_DIR)/install/designs
-INSTALL_ROOT_DESIGNS ?= $(THIS_MK_DIR)/install/binaries
+INSTALL_ROOT_BINARIES ?= $(THIS_MK_DIR)/install/binaries
+INSTALL_ROOT_DESIGNS ?= $(THIS_MK_DIR)/install/designs
 INSTALL_ROOT_ARTIFACTS ?= $(THIS_MK_DIR)/install/artifacts
 
 ##############################################################################
@@ -163,7 +163,7 @@ print-sim-targets:
 ###############################################################################
 .PHONY: help
 help:
-	$(info GHRD Build : Platform $(PLATFORM_NAME))
+	$(info Build : Platform $(PLATFORM_NAME))
 	$(info    Prep Targets            : $(ALL_PREP_TARGETS))
 	$(info    Build Targets           : $(ALL_BUILD_TARGETS))
 	$(info    Test Targets           : $(ALL_TEST_TARGETS))

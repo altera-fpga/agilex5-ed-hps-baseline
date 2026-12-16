@@ -10,10 +10,16 @@
 #   [FRT] hb uptime=Xs tx=N txfail=K rx=M last="..."
 #
 # Exit 0 = pass (rx delta == N), 1 = fail (delta wrong, no heartbeat
-# in window, or /dev/rpmsg0 missing). The reader runs `cat /dev/rpmsg0`
-# in the background under a `timeout`, so this script always returns
+# in window, or /dev/rpmsg0 missing/busy). The reader runs `cat` in the
+# background and is killed after WINDOW_S, so this script always returns
 # in bounded time even if the FreeRTOS guest has stopped emitting
-# heartbeats.
+# heartbeats. The script does not depend on the BusyBox `timeout` applet.
+#
+# The rpmsg_char driver (drivers/rpmsg/rpmsg_char.c) allows only ONE
+# open() per endpoint -- a second open returns EBUSY. So the background
+# reader and the ping writer share a single file descriptor:
+# exec 3<>"/dev/rpmsg0" opens once, cat reads via <&3, echo writes via >&3.
+# Stop any other `cat /dev/rpmsg0` before running this script.
 #
 # Usage: rpmsg-bidir-check.sh [N]   (default 3)
 
@@ -29,16 +35,22 @@ if [ ! -c "$DEV" ]; then
     exit 1
 fi
 
-# Drain anything already pending in the rpmsg ring -- otherwise an old
-# heartbeat captured before we sent any pings would skew the rx-delta.
-( timeout 1 cat "$DEV" >/dev/null 2>&1 ) || true
+# Open the device once. The reader and writer share this fd.
+exec 3<>"$DEV"
 
-# Reader: capture up to WINDOW_S of heartbeat traffic.
-( timeout "$WINDOW_S" cat "$DEV" > "$LOGF" 2>&1 ) &
+# Drain anything already pending in the rpmsg queue -- otherwise an old
+# heartbeat captured before we sent any pings would skew the rx-delta.
+cat <&3 >/dev/null 2>&1 &
+DRAIN_PID=$!
+sleep 1
+kill "$DRAIN_PID" 2>/dev/null
+wait "$DRAIN_PID" 2>/dev/null
+
+# Reader: capture WINDOW_S of heartbeat traffic.
+cat <&3 > "$LOGF" 2>&1 &
 READER_PID=$!
 
-# Give the reader's open(2) time to bind a fresh endpoint and let one
-# heartbeat land that we can use as the BEFORE sample.
+# Let one heartbeat land that we can use as the BEFORE sample.
 sleep 12
 
 # Sample BEFORE rx counter (last heartbeat seen so far).
@@ -49,6 +61,7 @@ RX_BEFORE=$(awk '/^\[FRT\] hb / {
 if [ "$RX_BEFORE" = "MISSING" ]; then
     kill "$READER_PID" 2>/dev/null
     wait "$READER_PID" 2>/dev/null
+    exec 3>&-
     echo "FAIL: no heartbeat captured in first 12 s -- FreeRTOS hung?" >&2
     cat "$LOGF" >&2
     exit 1
@@ -57,12 +70,14 @@ fi
 i=0
 while [ "$i" -lt "$N" ]; do
     i=$((i + 1))
-    echo "ping_$i" > "$DEV"
+    echo "ping_$i" >&3
 done
 
-# Wait for the reader to finish its WINDOW_S timeout so we get the
-# AFTER heartbeat(s).
+# Keep reading for the rest of WINDOW_S so we get the AFTER heartbeat(s).
+sleep $((WINDOW_S - 12))
+kill "$READER_PID" 2>/dev/null
 wait "$READER_PID" 2>/dev/null
+exec 3>&-
 
 RX_AFTER=$(awk '/^\[FRT\] hb / {
     for (i=1;i<=NF;i++) if (substr($i,1,3)=="rx=") { sub("rx=","",$i); v=$i }

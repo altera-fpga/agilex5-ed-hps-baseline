@@ -1,7 +1,7 @@
 ::drc::add_waiver \
 	-description {The register mem_used[0] in the ace5lite_cache_coherency_translator write_rsp_fifo exhibits high timing path endpoint tension due to how the Quartus fitter routes its high fanout connections. This is intermittent and does not indicate a functional or timing violation.} \
 	-rule_id {TMC-20602} \
-	-query_string {"Register Name" =~ '.*mm_interconnect_1\|u_ace5lite_cache_coherency_translator_s_axi_agent\|write_rsp_fifo\|my_altera_avalon_sc_fifo_wr\|mem_used\[0\].*'} \
+	-query_string {"Register Name" =~ '.*mm_interconnect_1\|ace5lite_cache_coherency_translator_s_axi_agent\|write_rsp_fifo\|my_altera_avalon_sc_fifo_wr\|mem_used\[0\].*'} \
 	-stages {{Timing Signoff}} \
 	-tag {} \
 	-timestamp {2026-04-29*10:06:00} \
@@ -35,5 +35,25 @@
 	-stages {{Timing Signoff}} \
 	-tag {} \
 	-timestamp {2026-06-09*08:00:00} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - false_path exceptions target nodes with no timing paths.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_ddr4comp_431' && Reason == 'Exception is invalid (covers no paths)'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-29*17:19:43} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - Duplicate constraint that another constraint already overrides.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_ddr4comp_431' && Reason == 'Exception is fully overridden'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-29*17:20:27} \
 	-owner {user} \
 	-no_warn

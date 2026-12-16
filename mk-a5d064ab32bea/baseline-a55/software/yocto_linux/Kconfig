@@ -1,4 +1,4 @@
-mainmenu "Agilex5e Yocto Build GUI"
+mainmenu "Agilex5d Yocto Build GUI"
 
 config KAS_INCLUDE_DEFAULT
 	string

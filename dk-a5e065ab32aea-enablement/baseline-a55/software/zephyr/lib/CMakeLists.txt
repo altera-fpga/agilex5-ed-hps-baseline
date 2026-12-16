@@ -1,0 +1,4 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+add_subdirectory_ifdef(CONFIG_CUSTOM_LIB custom_lib)

@@ -56,7 +56,7 @@ module clocks_and_resets (
 
     wire system_reset_extended;
     wire system_reset_extended_dup;
-    altera_vvp_reset_extend #(
+    vvp_reset_extend #(
         .RESYNC_RESET_IN (1),
         .SYNC_LEN        (3),
         .RESET_MIN_LENGTH(1024)

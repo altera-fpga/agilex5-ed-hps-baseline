@@ -6,7 +6,8 @@ cmake_minimum_required(VERSION 3.14...3.28)
 # With build.sh, produces baremetal.elf, a bootable SD image
 # (baremetal.hps.sd.img) and the JTAG-programmed SD FSBL SOF (fsbl_sd.sof):
 #   ATF BL2 (SD) -> BL31 -> application.
-# build.sh stages this file into the build dir as CMakeLists.txt.
+# For QSPI boot see CMakeLists_qspi.txt; build.sh stages the selected file as
+# CMakeLists.txt via BOOT_SOURCE_TYPE.
 # ---------------------------------------------------------------------------
 
 # main.c lives in the example source tree; build.sh stages this file into the
@@ -24,7 +25,7 @@ include(FetchContent)
 FetchContent_Declare(
     baremetal
     GIT_REPOSITORY https://github.com/altera-fpga/baremetal-drivers.git
-    GIT_TAG        66bdcc347564c5698a8997169bce83a31647d618
+    GIT_TAG        dc5aa8847399679bec01676ee1c63c0b870ddd9c
 )
 FetchContent_MakeAvailable(baremetal)
 FetchContent_GetProperties(baremetal)

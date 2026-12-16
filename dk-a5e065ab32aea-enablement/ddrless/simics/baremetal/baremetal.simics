@@ -1,0 +1,6 @@
+$app_image_cpu0 = "baremetal.elf"
+$hps_boot_core = 0
+$create_hps_sd_card = TRUE
+$stepping = "B0"
+run-script "targets/agilex5e-universal/agilex5e-universal.simics"
+system.board.fpga.soc_inst.hps_subsys.agilex_hps.core[0].load-binary -pa filename = $app_image_cpu0

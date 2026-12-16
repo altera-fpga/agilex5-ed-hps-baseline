@@ -31,7 +31,7 @@ BSP_YML_PATH := software/yocto_linux/kas/bsp.yml
 KAS_MACHINE := $(shell grep -A 10 "machine:" $(MACHINE_YML_PATH) | grep "MACHINE" | sed -E 's/.*MACHINE = "([^"]+)".*/\1/')
 
 # Customer-facing machine name: strip known board suffixes (noop when absent)
-KAS_MACHINE_STRIP := $(shell echo "$(KAS_MACHINE)" | sed -E 's/_(013b|de25_nano)$$//')
+KAS_MACHINE_STRIP := $(shell echo "$(KAS_MACHINE)" | sed -E 's/[-_](013b|de25_nano)$$//')
 
 # Extract LINUX_DTS_FILE (.dts)
 KAS_LINUX_DTS_FILE := $(shell grep -A 10 "machine:" $(MACHINE_YML_PATH) | grep -E '^\s*LINUX_DTS_FILE\s*=' | sed -E 's/.*LINUX_DTS_FILE = "([^"]+)".*/\1/')

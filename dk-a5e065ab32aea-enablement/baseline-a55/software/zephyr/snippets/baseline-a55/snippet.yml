@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+#
+# Applies the design overlay (FPGA soft IP).
+#
+#   west build -b intel_socfpga_agilex5_socdk -S baseline-a55 ...
+name: baseline-a55
+append:
+  EXTRA_DTC_OVERLAY_FILE: ../../boards/custom_baseline_a55.overlay

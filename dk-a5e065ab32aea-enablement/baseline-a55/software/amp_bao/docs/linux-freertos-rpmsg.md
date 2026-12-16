@@ -33,8 +33,23 @@ cat /dev/rpmsg0
 echo "Test Ping" > /dev/rpmsg0
 ```
 
-A Buildroot overlay helper is also available:
-`/usr/bin/rpmsg-bidir-check.sh`.
+`/dev/rpmsg0` accepts only one `open()` at a time; a second open fails with
+`Device or resource busy`. Stop the `cat` from step 3 (Ctrl-C) before step 4,
+or read and write through one shared file descriptor:
+
+```bash
+exec 3<>/dev/rpmsg0
+cat <&3 &
+echo "Test Ping" >&3
+```
+
+A Buildroot overlay helper runs the same shared-descriptor test
+automatically: it sends three pings and checks that the FreeRTOS heartbeat
+`rx=` counter advances by three.
+
+```bash
+/usr/bin/rpmsg-bidir-check.sh      # prints PASS / FAIL; takes ~40 s
+```
 
 If `echo start` fails, FreeRTOS has likely not published a valid resource
 table yet — wait a moment after boot and retry, or check `dmesg | grep -i bao`.

@@ -11,12 +11,12 @@ create_clock -name MAIN_CLOCK_virt -period [get_clock_info -period $MAIN_CLOCK]
 create_clock -period "150 MHz" -name {clk150} [get_ports {dp_gts_refclk_150_clk}]
 
 # Set a loose/small output delay for LED PIOs to complete the I/O constraint requirement.
-set_output_delay -source_latency_included -clock [get_clocks MAIN_CLOCK_virt] [expr {0.1 * [get_clock_info -period MAIN_CLOCK_virt]}] [get_ports {fpga_user_leds[*]}]
+set_output_delay -source_latency_included -clock [get_clocks MAIN_CLOCK_virt] [expr {0.1 * [get_clock_info -period MAIN_CLOCK_virt]}] [get_ports {fpga_user_leds}]
 set_multicycle_path -from $MAIN_CLOCK -to [get_clocks MAIN_CLOCK_virt] -setup -end 3
 set_multicycle_path -from $MAIN_CLOCK -to [get_clocks MAIN_CLOCK_virt] -hold -end 2
 
 # Set false path for DIPSW and button PIOs to complete the I/O constraint requirement.
-set_false_path -from [get_ports {fpga_user_push_buttons[*]}]
+set_false_path -from [get_ports {fpga_user_push_buttons}]
 set_false_path -from [get_ports {fpga_user_switches[*]}]
 
 # Set multicycle path for warm_reset_handshake signal

@@ -1,0 +1,20 @@
+# Generated Simics project content (simics_intelfpga_cli --deploy / make).
+# Tracked design scripts under linux/, free-rtos/, and zephyr/ stay in git.
+.modcache
+.project-properties
+CMakeLists.txt
+GNUmakefile
+bin/
+cmake-wrapper.mk
+compiler.mk
+config.mk
+documentation/
+gui-requirements.txt
+linux64/
+modules/
+requirements.txt
+simics
+simics-riscfree
+targets/
+*.log
+.project*

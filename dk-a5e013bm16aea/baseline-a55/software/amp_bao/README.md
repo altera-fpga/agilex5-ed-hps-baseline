@@ -20,6 +20,7 @@ Pass `CONFIG=<name>` to select a config under `configs/`. Available configs:
 |----------|--------|-----------|
 | `linux_freertos` (default) | Linux + FreeRTOS | FAT + ext4 rootfs |
 | `baremetal` | 2× bare-metal VMs | FAT only (guests embedded in `bao.bin`) |
+| `freertos_quad` | 4× single-core FreeRTOS VMs | FAT only (guests embedded in `bao.bin`) |
 
 ---
 
@@ -31,10 +32,11 @@ amp_bao/
 ├── sources.yaml             # Upstream URLs, refs, and patch dirs (default for builds)
 ├── sources.lock.yaml        # Optional pinned SHAs (make fetch-lock / make pin only)
 ├── scripts/                 # fetch, toolchains, SD image + QSPI JIC helpers
-├── docs/                    # Solution how-tos (e.g. Linux↔FreeRTOS RPMsg)
+├── docs/                    # Solution how-tos (RPMsg, four-FreeRTOS IPC)
 ├── configs/
 │   ├── linux_freertos/      # Linux + FreeRTOS system config
-│   └── baremetal/           # 2× bare-metal VM system config
+│   ├── baremetal/           # 2× bare-metal VM system config
+│   └── freertos_quad/       # 4× FreeRTOS VM system config
 │       ├── config.c         # Bao VM manifest
 │       ├── config.mk        # Memory map, flavor knobs (AMP_FLAVOR, …)
 │       ├── linux.dts        # Linux guest device tree (linux_freertos only)
@@ -108,6 +110,7 @@ Which components are fetched depends on the active config (`AMP_FLAVOR` in
 |--------|--------------------|
 | `linux_freertos` | Full set (Bao, ATF, U-Boot, Linux, FreeRTOS, Buildroot, OpenAMP, libmetal, …) |
 | `baremetal` | Bao, ATF, and U-Boot only (guests are vendored under `bao-baremetal-guest/`) |
+| `freertos_quad` | Bao, ATF, U-Boot, and FreeRTOS |
 
 #### Branch tip vs pinned SHA
 
@@ -250,7 +253,7 @@ Pass `CONFIG=linux_freertos` (or rely on the default).
 | `make freertos` | FreeRTOS guest binary (`freertos/apps/...` via CMake) |
 | `make bao` | Bao hypervisor (re-applies patches, then builds) |
 | `make rootfs` | Buildroot ext4 root filesystem |
-| `make boot-scr` | Legacy `mkimage -T script` from `configs/<CONFIG>/boot.cmd` (FIT signature off in `uboot/configs/*.frag`) |
+| `make boot-scr` | Compiles `configs/<CONFIG>/boot.cmd` → `boot.scr` |
 | `make sdcard` | Assembles the full SD image from the pieces above |
 
 **Fetch a single component**
@@ -279,13 +282,36 @@ make buildroot-fetch
 make freertos-clean    # FreeRTOS CMake build + freertos outputs
 make atf-clean
 make uboot-clean
-make clean             # Remove build/<CONFIG>/
+make clean             # Remove all build/<CONFIG>/ trees
+make CONFIG=freertos_quad clean  # Remove only that config's build tree
 make distclean         # clean + reset all fetched sources
 ```
 
 ---
 
-### 2. Bare-metal (`CONFIG=baremetal`)
+### 2. Four FreeRTOS guests (`CONFIG=freertos_quad`)
+
+This Linux-free configuration runs one FreeRTOS VM on each A55/A76 core.
+A55-0 owns UART0 and collects messages from the HPS timer2, FPGA ILC, and HPS
+GPIO workers through Bao IPC plus three shared-memory SPSC rings. See
+[docs/freertos-quad-ipc.md](docs/freertos-quad-ipc.md) for the shmem layout
+and doorbell path.
+
+```bash
+make CONFIG=freertos_quad freertos
+make CONFIG=freertos_quad bao
+make CONFIG=freertos_quad FPGA_RBF=/path/to/core.rbf sdcard
+```
+
+The FPGA bitstream is recommended because the A76-0 worker accesses the interval
+timer and ILC in FPGA fabric. You can omit `FPGA_RBF` to iterate on the other
+guests; the build warns and U-Boot still jumps to Bao. See
+[`configs/freertos_quad/README.md`](configs/freertos_quad/README.md) for VM
+roles, build, and expected UART output.
+
+---
+
+### 3. Bare-metal (`CONFIG=baremetal`)
 
 Two bare-metal VMs under Bao, communicating over shared memory and Bao IPC.
 There is no Linux, FreeRTOS, or rootfs. Guest binaries are built from
@@ -354,7 +380,7 @@ FAT partition contents (no ext4): `u-boot.itb`, `bao.bin`, `ilc_demo.bin`,
 | `make CONFIG=baremetal bao` | Guests (if needed) + Bao with embedded images |
 | `make CONFIG=baremetal bao-compile` | Rebuild Bao without re-applying patches |
 | `make CONFIG=baremetal ilc` | Standalone ILC demo → `ilc_demo.bin` |
-| `make CONFIG=baremetal boot-scr` | Legacy `mkimage -T script` from `configs/baremetal/boot.cmd` |
+| `make CONFIG=baremetal boot-scr` | `configs/baremetal/boot.cmd` → `boot.scr` |
 | `make CONFIG=baremetal sdcard` | Full FAT-only SD image |
 
 **Incremental rebuild tips**
@@ -375,6 +401,43 @@ make CONFIG=baremetal distclean  # clean + reset fetched sources
 
 ---
 
+## Debug build (`DEBUG=1`)
+
+Add `DEBUG=1` to any config to build images for source-level debugging over
+JTAG (for example with the RiscFree IDE):
+
+```bash
+make CONFIG=freertos_quad DEBUG=1 FPGA_RBF=/path/to/core.rbf sdcard
+```
+
+| Component | With `DEBUG=1` |
+|-----------|----------------|
+| Bao | Bao debug build (`-Og -g`); unstripped `bao.elf` copied to `out/` |
+| FreeRTOS guests | `CMAKE_BUILD_TYPE=Debug` (`-O0 -g3`); `freertos*.elf` in `out/` |
+| Bare-metal guests | Unchanged (always built with `-g3`); `baremetal-vm{1,2}.elf` copied to `out/` |
+| Linux | Built as usual; `vmlinux` (kernel symbols) copied to `out/` |
+| ATF, U-Boot, rootfs | Unchanged |
+
+Load the `.elf` files in the debugger; the SD image (`sdimage.img`) is used as
+usual. Switching between `DEBUG=1` and a normal build rebuilds Bao
+automatically; `out/` then holds the outputs of the last build only.
+
+The FreeRTOS debug build drops the timer ticks missed while a core is halted
+by the debugger instead of catching up on resume, so tick-based delays continue
+where they stopped.
+
+To debug the Linux kernel, also merge `linux/configs/debug.config` (full debug
+information in `vmlinux`, no kernel address randomization). Pass both kernel
+fragments with absolute paths:
+
+```bash
+make CONFIG=linux_freertos DEBUG=1 FPGA_RBF=/path/to/core.rbf \
+     LINUX_CFG_FRAGS="$PWD/linux/configs/bao-amp.config $PWD/linux/configs/debug.config" \
+     sdcard
+```
+
+---
+
 ## Design install (FSBL SOF + QSPI JIC)
 
 From the design directory (`baseline-a55/`), `software-amp_bao_<config>-install-sw`
@@ -387,6 +450,7 @@ generates QSPI JIC images (same flow as Yocto). Helpers live in
 # From baseline-a55/ (after a hardware build that produces output_files/<REVISION>.sof)
 make software-amp_bao_linux_freertos-install-sw
 make software-amp_bao_baremetal-install-sw
+make software-amp_bao_freertos_quad-install-sw
 ```
 
 | Output | Location |

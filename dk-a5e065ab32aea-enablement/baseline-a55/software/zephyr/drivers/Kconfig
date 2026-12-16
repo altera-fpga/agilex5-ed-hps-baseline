@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+menu "Custom Out-of-Tree Drivers"
+
+rsource "sysid/Kconfig"
+
+endmenu

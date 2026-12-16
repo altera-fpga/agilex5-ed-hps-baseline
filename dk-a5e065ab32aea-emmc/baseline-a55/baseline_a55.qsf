@@ -25,7 +25,7 @@
 
 # Quartus version assignments
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 24.3.0
-set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.1 Pro Edition"
 
 # Device properties
 set_global_assignment -name FAMILY "Agilex 5"
@@ -51,8 +51,6 @@ set_global_assignment -name FLOW_DISABLE_ASSEMBLER ON
 set_global_assignment -name FLOW_ENABLE_INTERACTIVE_TIMING_ANALYZER OFF
 # Promote pins without location assignments to errors
 set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
-# workaround to regenerate HPS EMIF IP and prevent synthesis error
-set_global_assignment -name PROJECT_IP_REGENERATION_POLICY ALWAYS_REGENERATE_IP
 
 # Configuration Assignments
 set_global_assignment -name HPS_DAP_NO_CERTIFICATE on
@@ -173,18 +171,6 @@ set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_jtag_tdo
 set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tck
 set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tms
 set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tdi
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_CMD
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_CMD
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D0
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D0
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D1
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D1
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D2
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D2
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D3
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D3
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_uart0_RX
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX
 
 # HPS EMIF
 set_location_assignment PIN_H108 -to emif_hps_emif_mem_0_mem_ck_t
@@ -221,6 +207,18 @@ set_location_assignment PIN_AC90 -to emif_hps_emif_mem_0_mem_dbi_n[1]
 set_location_assignment PIN_V87 -to emif_hps_emif_mem_0_mem_dbi_n[2]
 set_location_assignment PIN_H87 -to emif_hps_emif_mem_0_mem_dbi_n[3]
 set_location_assignment PIN_B97 -to emif_hps_emif_mem_0_mem_dbi_n[4]
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_CMD
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_CMD
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D0
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D0
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D1
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D1
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D2
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D2
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_sdmmc_D3
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_sdmmc_D3
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_uart0_RX
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX
 set_location_assignment PIN_AK111 -to emif_hps_emif_oct_0_oct_rzqin
 set_location_assignment PIN_Y108 -to emif_hps_emif_mem_0_mem_alert_n
 set_location_assignment PIN_AB117 -to emif_hps_emif_ref_clk_0_clk
@@ -279,7 +277,7 @@ set_location_assignment PIN_B88 -to emif_hps_emif_mem_0_mem_dq[39]
 
 # Variant IP source files
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/agilex_hps.ip -tag "vds::hps_subsys"
-set_global_assignment -name IP_FILE src/ip/emif_io96b_hps.ip
+set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/hps_subsys_emif_io96b_ecc_hps.ip -tag "vds::hps_subsys"
 set_global_assignment -name VDS_FILE src/vds/hps_subsys/hps_subsys.vds -tag "vds::hps_subsys"
 
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/system_clock.ip -tag "vds::fabric_subsys"

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 #===============================================================================
-# Script to prepare QSPI flash image for Agilex5e
+# Script to prepare QSPI flash image for Agilex5d
 #===============================================================================
 
 set -euo pipefail

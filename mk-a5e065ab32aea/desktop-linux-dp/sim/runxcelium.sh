@@ -57,10 +57,10 @@ QSYS_SIMDIR=$SIM_SCRIPT_GEN_DIR
 # compiled by the IP script)
 #
 xmvlog -sv $DESIGN_ROOT_DIR/src/debounce.sv
-xmvlog -sv $DESIGN_ROOT_DIR/src/altera_vvp_reset_extend.sv
+xmvlog -sv $DESIGN_ROOT_DIR/src/vvp_reset_extend.sv
 xmvlog -sv $DESIGN_ROOT_DIR/src/clocks_and_resets.sv
-xmvlog $DESIGN_ROOT_DIR/ip/dp_clk_ctrl/intelclkctrl_*/synth/dp_clk_ctrl_intelclkctrl_*.v
-xmvlog $DESIGN_ROOT_DIR/ip/dp_clk_ctrl/synth/dp_clk_ctrl.v
+xmvlog $DESIGN_ROOT_DIR/src/ip/dp_clk_ctrl/intelclkctrl_*/sim/dp_clk_ctrl_intelclkctrl_*.v
+xmvlog $DESIGN_ROOT_DIR/src/ip/dp_clk_ctrl/sim/dp_clk_ctrl.v
 xmvlog -sv $DESIGN_ROOT_DIR/desktop_linux_dp.sv
 xmvlog -sv $DESIGN_ROOT_DIR/sim/hps_h2f_pkg.sv
 xmvlog -sv $DESIGN_ROOT_DIR/sim/hps_h2f_lw_pkg.sv

@@ -14,13 +14,13 @@ Altera and sold by Altera or its authorized distributors.-->
   <ipxact:vendor>Altera Corporation</ipxact:vendor>
   <ipxact:library>baseline_top</ipxact:library>
   <ipxact:name>baseline_top</ipxact:name>
-  <ipxact:version>26.3</ipxact:version>
+  <ipxact:version>26.3.1</ipxact:version>
   <ipxact:componentInstances></ipxact:componentInstances>
   <ipxact:vendorExtensions>
     <altera:catalog_card_info>
       <altera:name>$${FILENAME}</altera:name>
       <altera:displayName>$${FILENAME}</altera:displayName>
-      <altera:version>26.3.0</altera:version>
+      <altera:version>26.3.1</altera:version>
       <altera:description></altera:description>
       <altera:tags></altera:tags>
       <altera:categories>Systems</altera:categories>
@@ -1489,7 +1489,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;hps2fpga_bridge_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -1624,7 +1624,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;hps2fpga_bridge_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -1660,7 +1660,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;hps2fpga_bridge_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -1750,7 +1750,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;hps2fpga_bridge_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -1948,6 +1948,93 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;/parameters&gt;
             &lt;/interface&gt;
             &lt;interface&gt;
+                &lt;name&gt;interrupt_latency_counter_irq&lt;/name&gt;
+                &lt;type&gt;interrupt&lt;/type&gt;
+                &lt;isStart&gt;true&lt;/isStart&gt;
+                &lt;ports&gt;
+                    &lt;port&gt;
+                        &lt;name&gt;interrupt_latency_counter_irq_irq&lt;/name&gt;
+                        &lt;role&gt;irq&lt;/role&gt;
+                        &lt;direction&gt;Input&lt;/direction&gt;
+                        &lt;width&gt;1&lt;/width&gt;
+                        &lt;lowerBound&gt;0&lt;/lowerBound&gt;
+                        &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
+                        &lt;terminationValue&gt;0&lt;/terminationValue&gt;
+                    &lt;/port&gt;
+                &lt;/ports&gt;
+                &lt;assignments&gt;
+                    &lt;assignmentValueMap/&gt;
+                &lt;/assignments&gt;
+                &lt;parameters&gt;
+                    &lt;parameterValueMap&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedAddressablePoint&lt;/key&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedClock&lt;/key&gt;
+                            &lt;value&gt;system_clock_in&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedReset&lt;/key&gt;
+                            &lt;value&gt;system_reset_in&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;irqMap&lt;/key&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;irqScheme&lt;/key&gt;
+                            &lt;value&gt;INDIVIDUAL_REQUESTS&lt;/value&gt;
+                        &lt;/entry&gt;
+                    &lt;/parameterValueMap&gt;
+                &lt;/parameters&gt;
+            &lt;/interface&gt;
+            &lt;interface&gt;
+                &lt;name&gt;interval_timer_irq&lt;/name&gt;
+                &lt;type&gt;interrupt&lt;/type&gt;
+                &lt;isStart&gt;false&lt;/isStart&gt;
+                &lt;ports&gt;
+                    &lt;port&gt;
+                        &lt;name&gt;interval_timer_irq_irq&lt;/name&gt;
+                        &lt;role&gt;irq&lt;/role&gt;
+                        &lt;direction&gt;Output&lt;/direction&gt;
+                        &lt;width&gt;1&lt;/width&gt;
+                        &lt;lowerBound&gt;0&lt;/lowerBound&gt;
+                        &lt;vhdlType&gt;STD_LOGIC&lt;/vhdlType&gt;
+                        &lt;terminationValue&gt;0&lt;/terminationValue&gt;
+                    &lt;/port&gt;
+                &lt;/ports&gt;
+                &lt;assignments&gt;
+                    &lt;assignmentValueMap/&gt;
+                &lt;/assignments&gt;
+                &lt;parameters&gt;
+                    &lt;parameterValueMap&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedAddressablePoint&lt;/key&gt;
+                            &lt;value&gt;u_fabric_subsys.lwhps2fpga_bridge&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedClock&lt;/key&gt;
+                            &lt;value&gt;system_clock_in&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;associatedReset&lt;/key&gt;
+                            &lt;value&gt;system_reset_in&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;bridgedReceiverOffset&lt;/key&gt;
+                            &lt;value&gt;0&lt;/value&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;bridgesToReceiver&lt;/key&gt;
+                        &lt;/entry&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;irqScheme&lt;/key&gt;
+                            &lt;value&gt;NONE&lt;/value&gt;
+                        &lt;/entry&gt;
+                    &lt;/parameterValueMap&gt;
+                &lt;/parameters&gt;
+            &lt;/interface&gt;
+            &lt;interface&gt;
                 &lt;name&gt;lwhps2fpga_bridge&lt;/name&gt;
                 &lt;type&gt;axi4&lt;/type&gt;
                 &lt;isStart&gt;false&lt;/isStart&gt;
@@ -1956,7 +2043,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -1965,7 +2052,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_awaddr&lt;/name&gt;
                         &lt;role&gt;awaddr&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -2091,7 +2178,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -2127,7 +2214,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -2136,7 +2223,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_araddr&lt;/name&gt;
                         &lt;role&gt;araddr&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -2217,7 +2304,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;lwhps2fpga_bridge_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -2600,8 +2687,9 @@ Altera and sold by Altera or its authorized distributors.-->
     &lt;/boundary&gt;
     &lt;originalModuleInfo&gt;
         &lt;className&gt;fabric_subsys&lt;/className&gt;
-        &lt;version&gt;26.3.0&lt;/version&gt;
+        &lt;version&gt;26.3.1&lt;/version&gt;
         &lt;displayName&gt;fabric_subsys&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -2665,6 +2753,13 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;parameterType&gt;java.lang.String&lt;/parameterType&gt;
                 &lt;systemInfoArgs&gt;hps2fpga_bridge&lt;/systemInfoArgs&gt;
                 &lt;systemInfotype&gt;CPU_INFO_ID&lt;/systemInfotype&gt;
+            &lt;/descriptor&gt;
+            &lt;descriptor&gt;
+                &lt;parameterDefaultValue&gt;-1&lt;/parameterDefaultValue&gt;
+                &lt;parameterName&gt;AUTO_INTERRUPT_LATENCY_COUNTER_IRQ_INTERRUPTS_USED&lt;/parameterName&gt;
+                &lt;parameterType&gt;java.math.BigInteger&lt;/parameterType&gt;
+                &lt;systemInfoArgs&gt;interrupt_latency_counter_irq&lt;/systemInfoArgs&gt;
+                &lt;systemInfotype&gt;INTERRUPTS_USED&lt;/systemInfotype&gt;
             &lt;/descriptor&gt;
             &lt;descriptor&gt;
                 &lt;parameterDefaultValue&gt;&lt;/parameterDefaultValue&gt;
@@ -2757,6 +2852,19 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;entry&gt;
                             &lt;key&gt;CPU_INFO_ID&lt;/key&gt;
                             &lt;value&gt;&lt;/value&gt;
+                        &lt;/entry&gt;
+                    &lt;/consumedSystemInfos&gt;
+                &lt;/value&gt;
+            &lt;/entry&gt;
+            &lt;entry&gt;
+                &lt;key&gt;interrupt_latency_counter_irq&lt;/key&gt;
+                &lt;value&gt;
+                    &lt;connectionPointName&gt;interrupt_latency_counter_irq&lt;/connectionPointName&gt;
+                    &lt;suppliedSystemInfos/&gt;
+                    &lt;consumedSystemInfos&gt;
+                        &lt;entry&gt;
+                            &lt;key&gt;INTERRUPTS_USED&lt;/key&gt;
+                            &lt;value&gt;1&lt;/value&gt;
                         &lt;/entry&gt;
                     &lt;/consumedSystemInfos&gt;
                 &lt;/value&gt;
@@ -6292,8 +6400,9 @@ Altera and sold by Altera or its authorized distributors.-->
     &lt;/boundary&gt;
     &lt;originalModuleInfo&gt;
         &lt;className&gt;shell_subsys&lt;/className&gt;
-        &lt;version&gt;26.3.0&lt;/version&gt;
+        &lt;version&gt;26.3.1&lt;/version&gt;
         &lt;displayName&gt;shell_subsys&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -6544,7 +6653,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;consumedSystemInfos&gt;
                         &lt;entry&gt;
                             &lt;key&gt;INTERRUPTS_USED&lt;/key&gt;
-                            &lt;value&gt;1&lt;/value&gt;
+                            &lt;value&gt;3&lt;/value&gt;
                         &lt;/entry&gt;
                     &lt;/consumedSystemInfos&gt;
                 &lt;/value&gt;
@@ -6686,11 +6795,11 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;consumedSystemInfos&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_MAP&lt;/key&gt;
-                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='u_fabric_subsys.lwhps2fpga_bridge' start='0x0' end='0x1000000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
+                            &lt;value&gt;&amp;lt;address-map&amp;gt;&amp;lt;slave name='u_fabric_subsys.lwhps2fpga_bridge' start='0x0' end='0x20000000' datawidth='32' /&amp;gt;&amp;lt;/address-map&amp;gt;&lt;/value&gt;
                         &lt;/entry&gt;
                         &lt;entry&gt;
                             &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
-                            &lt;value&gt;24&lt;/value&gt;
+                            &lt;value&gt;29&lt;/value&gt;
                         &lt;/entry&gt;
                     &lt;/consumedSystemInfos&gt;
                 &lt;/value&gt;
@@ -7663,7 +7772,13 @@ Altera and sold by Altera or its authorized distributors.-->
       <altera:connection altera:kind="clock" altera:version="26.3" altera:start="u_shell_subsys.system_clock" altera:end="u_sys_clock.in_clk"></altera:connection>
       <altera:connection altera:kind="clock" altera:version="26.3" altera:start="u_shell_subsys.system_clock" altera:end="u_shell_subsys.lwhps2fpga_clk"></altera:connection>
       <altera:connection altera:kind="clock" altera:version="26.3" altera:start="u_shell_subsys.system_clock" altera:end="u_fabric_subsys.system_clock_in"></altera:connection>
+      <altera:connection altera:kind="interrupt" altera:version="26.3" altera:start="u_shell_subsys.f2h_irq0_in" altera:end="u_fabric_subsys.interval_timer_irq">
+        <altera:connection_parameter altera:parameter_name="irqNumber" altera:parameter_value="1"></altera:connection_parameter>
+      </altera:connection>
       <altera:connection altera:kind="interrupt" altera:version="26.3" altera:start="u_shell_subsys.f2h_irq0_in" altera:end="u_fabric_subsys.push_buttons_interrupt_sender">
+        <altera:connection_parameter altera:parameter_name="irqNumber" altera:parameter_value="0"></altera:connection_parameter>
+      </altera:connection>
+      <altera:connection altera:kind="interrupt" altera:version="26.3" altera:start="u_fabric_subsys.interrupt_latency_counter_irq" altera:end="u_fabric_subsys.interval_timer_irq">
         <altera:connection_parameter altera:parameter_name="irqNumber" altera:parameter_value="0"></altera:connection_parameter>
       </altera:connection>
       <altera:connection altera:kind="reset" altera:version="26.3" altera:start="u_shell_subsys.h2f_reset" altera:end="u_shell_subsys.h2f_reset_in"></altera:connection>
@@ -7804,11 +7919,11 @@ Altera and sold by Altera or its authorized distributors.-->
         <ipxact:busInterfaces>
           <ipxact:busInterface>
             <ipxact:name>u_shell_subsys.f2sdram</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_fabric_subsys.f2sdram_bridge_adapter</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_fabric_subsys.f2sdram_bridge_adapter">
                 <ipxact:baseAddress>0x0000_0000_0000_0000</ipxact:baseAddress>
@@ -7817,11 +7932,11 @@ Altera and sold by Altera or its authorized distributors.-->
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_shell_subsys.fpga2hps</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="ace5lite" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="ace5lite" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_fabric_subsys.fpga2hps_ace5lite_master</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="ace5lite" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="ace5lite" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_fabric_subsys.fpga2hps_ace5lite_master">
                 <ipxact:baseAddress>0x0000_0000_0000_0000</ipxact:baseAddress>
@@ -7830,11 +7945,11 @@ Altera and sold by Altera or its authorized distributors.-->
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_fabric_subsys.hps2fpga_bridge</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_shell_subsys.hps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_shell_subsys.hps2fpga">
                 <ipxact:baseAddress>0x0000_0000_0000_0000</ipxact:baseAddress>
@@ -7843,11 +7958,11 @@ Altera and sold by Altera or its authorized distributors.-->
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_fabric_subsys.lwhps2fpga_bridge</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_shell_subsys.lwhps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_shell_subsys.lwhps2fpga">
                 <ipxact:baseAddress>0x0000_0000</ipxact:baseAddress>
@@ -7892,7 +8007,7 @@ Altera and sold by Altera or its authorized distributors.-->
               <ipxact:segment>
                 <ipxact:name>u_fabric_subsys.lwhps2fpga_bridge</ipxact:name>
                 <ipxact:addressOffset>0x0000_0000</ipxact:addressOffset>
-                <ipxact:range>0x0100_0000</ipxact:range>
+                <ipxact:range>0x2000_0000</ipxact:range>
               </ipxact:segment>
             </ipxact:segments>
           </ipxact:addressSpace>

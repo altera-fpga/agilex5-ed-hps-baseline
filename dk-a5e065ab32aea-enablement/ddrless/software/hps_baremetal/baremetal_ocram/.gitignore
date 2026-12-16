@@ -1,0 +1,10 @@
+build/
+gcc-arm/
+arm-gnu-toolchain-*
+ghrd_*.sof
+*.jic
+*.rbf
+*.map
+*.elf
+cmake-linux/
+cmake-*-linux-x86_64*

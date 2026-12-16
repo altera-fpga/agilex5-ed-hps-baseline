@@ -17,17 +17,17 @@ This README explains how to manually generate the binaries that appear in the in
 1. Copy required SOF files into the Yocto deploy directory:
    ```bash
    # Replace <sof_name> with your design sof file name (e.g., baseline_a55)
-   cp output_files/<sof_name>.sof yocto_linux/build/tmp/deploy/images/agilex5e/
+   cp output_files/<sof_name>.sof yocto_linux/build/tmp/deploy/images/agilex5d/
    ```
 
 2. Copy scripts into the Yocto deploy directory:
    ```bash
-   cp yocto_linux/scripts/* yocto_linux/build/tmp/deploy/images/agilex5e/
+   cp yocto_linux/scripts/* yocto_linux/build/tmp/deploy/images/agilex5d/
    ```
 
 3. Change to the Yocto deploy directory:
    ```bash
-   cd yocto_linux/build/tmp/deploy/images/agilex5e/
+   cd yocto_linux/build/tmp/deploy/images/agilex5d/
    ```
 
 ---

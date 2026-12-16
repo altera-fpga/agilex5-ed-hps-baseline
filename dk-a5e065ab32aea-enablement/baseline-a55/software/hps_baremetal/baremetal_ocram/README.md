@@ -57,11 +57,15 @@ make software-hps_baremetal_ocram-clean-sw
 
 # Toolchain
 
-The build requires an AArch64 GCC cross toolchain. `build.sh` accepts either
-the `aarch64-none-linux-gnu` or `aarch64-none-elf` GCC. If neither is already
-on your `PATH`, the script falls back to a repo-local vendored toolchain
-(`gcc-arm/bin`) if present. The toolchain can be downloaded from the
-[Arm GNU Toolchain downloads page](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads).
+The build requires an AArch64 GCC cross toolchain and CMake 3.14 or newer.
+`build.sh` accepts either the `aarch64-none-linux-gnu` or `aarch64-none-elf`
+GCC. Tools that are not found on your `PATH` are downloaded from their
+open-source releases into this directory on first use (x86_64 Linux host):
+
+- Arm GNU Toolchain 14.3.rel1 into `gcc-arm/`, from the
+  [Arm GNU Toolchain downloads page](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads).
+- CMake 3.28.6 into `cmake-linux/`, from the
+  [CMake releases page](https://github.com/Kitware/CMake/releases).
 
 You can point the build at a specific toolchain by exporting `TOOLCHAIN_BIN`
 before building:

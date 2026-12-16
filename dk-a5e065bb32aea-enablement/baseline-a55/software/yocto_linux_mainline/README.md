@@ -2,11 +2,15 @@
 
 ## What is yocto_linux_mainline?
 
-This directory contains the **mainline Yocto Linux** build configuration, which uses the latest Yocto Project release (Whinlatter version). 
+This directory contains the **mainline Yocto Linux** build configuration, which tracks the latest
+stable Yocto Project release. It currently pins the `blacksail` branch (see `kas.yml`).
 
 **Key Differences:**
-- **yocto_linux_mainline**: Uses the latest Yocto Project release (Whinlatter) for users who want cutting-edge features and the most recent upstream packages
-- **yocto_linux**: Uses the stable Yocto Project LTS release (Scarthgap) for users who prioritize stability and long-term support
+- **yocto_linux_mainline**: Tracks the latest **stable** Yocto Project release for users who want cutting-edge features and the most recent upstream packages
+- **yocto_linux**: Tracks the latest Yocto Project **LTS** release for users who prioritize stability and long-term support
+
+> Note: `yocto_linux_mainline` pins `blacksail` (BitBake `2.20`). `yocto_linux` pins the `wrynose`
+> LTS branch, and its `meta-altera-fpga` layer uses `wrynose`.
 
 Choose yocto_linux_mainline if you want to leverage the latest Yocto features and packages. Choose yocto_linux for production deployments requiring long-term stability.
 

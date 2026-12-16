@@ -7,18 +7,22 @@ python () {
     enable = d.getVar("FPGA_CORE_PGM_ENABLE") or "0"
 
     #
-    # Handle CUSTOM_LINUX_DTS_FILE only if FPGA_CORE_PGM_ENABLE == "1"
+    # CUSTOM_LINUX_DTS_FILE is required when FPGA_CORE_PGM_ENABLE == "1" and
+    # optional otherwise, but when it IS set we always compile it and use the
+    # resulting DTB in the FIT image regardless of FPGA programming mode.
+    # This ensures board-specific DTS changes (e.g. console UART) take effect
+    # even when FPGA_CORE_PGM_ENABLE = "0".
     #
     custom_dts = d.getVar("CUSTOM_LINUX_DTS_FILE")
 
     if enable == "1":
         if not custom_dts:
             bb.fatal("CUSTOM_LINUX_DTS_FILE must be set when FPGA_CORE_PGM_ENABLE = 1")
-        # Compute DTB
+
+    if custom_dts:
         dtb = os.path.basename(custom_dts).replace(".dts", ".dtb")
         d.setVar("FPGA_LINUX_DTB_FILE", dtb)
     else:
-        # Optional → do NOT fatal, but set DTB_FILE empty so no invalid append happens
         d.setVar("FPGA_LINUX_DTB_FILE", "")
 
     #
@@ -74,9 +78,12 @@ do_patch:append() {
     enable="${FPGA_CORE_PGM_ENABLE}"
 
     #
-    # If FPGA_CORE_PGM_ENABLE = 1 → must install CUSTOM_LINUX_DTS_FILE
+    # Install CUSTOM_LINUX_DTS_FILE whenever it is set (not just when
+    # FPGA_CORE_PGM_ENABLE = 1) so board-specific DTS overrides (console
+    # UART, GPIO, etc.) are always compiled into the kernel and used in the
+    # FIT image regardless of FPGA programming mode.
     #
-    if [ "${enable}" = "1" ]; then
+    if [ -n "${CUSTOM_LINUX_DTS_FILE}" ]; then
         if [ ! -f "${DTS_SRC_DIR}/${CUSTOM_LINUX_DTS_FILE}" ]; then
             bbfatal "CUSTOM_LINUX_DTS_FILE ${CUSTOM_LINUX_DTS_FILE} not found in ${DTS_SRC_DIR}"
         fi
@@ -93,9 +100,9 @@ do_patch:append() {
     done
 
     #
-    # Add DTB entry to kernel Makefile only when custom DTS is enabled
+    # Add DTB entry to kernel Makefile whenever a custom DTB is set
     #
-    if [ "${enable}" = "1" ] && [ -n "${FPGA_LINUX_DTB_FILE}" ]; then
+    if [ -n "${FPGA_LINUX_DTB_FILE}" ]; then
         if ! grep -Fq "${FPGA_LINUX_DTB_FILE}" "${MAKEFILE}"; then
             echo "dtb-\$(CONFIG_ARCH_INTEL_SOCFPGA) += ${FPGA_LINUX_DTB_FILE}" >> "${MAKEFILE}"
         fi

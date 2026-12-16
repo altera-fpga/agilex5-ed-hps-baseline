@@ -79,11 +79,11 @@ declare -r TOOLCHAIN_URL="https://github.com/cross-tools/musl-cross/releases/dow
 declare -r TOOLCHAIN_DIR="aarch64-unknown-linux-musl"
 
 declare -r ATF_REPO="https://github.com/altera-fpga/arm-trusted-firmware"
-declare -r ATF_BRANCH="QPDS26.3_REL_BASELINE_PR"
+declare -r ATF_BRANCH="QPDS26.3.1_REL_BASELINE_PR"
 declare -r ATF_DIR="arm-trusted-firmware"
 
 declare -r UBOOT_REPO="https://github.com/altera-fpga/u-boot-socfpga"
-declare -r UBOOT_BRANCH="QPDS26.3_REL_BASELINE_PR"
+declare -r UBOOT_BRANCH="QPDS26.3.1_REL_BASELINE_PR"
 declare -r UBOOT_DIR="u-boot-socfpga"
 declare -r UBOOT_ITS_FILE="uboot_script.its"
 declare -r UBOOT_ITS_URL="https://raw.githubusercontent.com/altera-fpga/meta-altera-fpga/whinlatter/meta-altera-bsp/recipes-bsp/u-boot/bootscr/${UBOOT_ITS_FILE}"
@@ -91,7 +91,7 @@ declare -r UBOOT_SCRIPT_FILE="uboot.txt"
 declare -r UBOOT_SCRIPT_URL="https://raw.githubusercontent.com/altera-fpga/meta-altera-fpga/whinlatter/meta-altera-bsp/recipes-bsp/u-boot/bootscr/${UBOOT_SCRIPT_FILE}"
 
 declare -r LINUX_REPO="https://github.com/altera-fpga/linux-socfpga"
-declare -r LINUX_BRANCH="QPDS26.3_REL_BASELINE_PR"
+declare -r LINUX_BRANCH="QPDS26.3.1_REL_BASELINE_PR"
 declare -r LINUX_DIR="linux-socfpga"
 
 declare -r UBUNTU_VERSION="24.04.4"

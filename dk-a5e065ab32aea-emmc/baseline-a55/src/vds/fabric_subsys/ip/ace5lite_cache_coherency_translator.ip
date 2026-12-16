@@ -10,18 +10,18 @@ the Altera FPGA IP License Agreement, or other applicable license
 agreement, including, without limitation, that your use is for
 the sole purpose of programming logic devices manufactured by
 Altera and sold by Altera or its authorized distributors.-->
-<ipxact:component xmlns:altera="http://www.altera.com/XMLSchema/IPXact2014/extensions" xmlns:ipxact="http://www.accellera.org/XMLSchema/IPXACT/1685-2014">
+<ipxact:component xmlns:ipxact="http://www.accellera.org/XMLSchema/IPXACT/1685-2014" xmlns:altera="http://www.altera.com/XMLSchema/IPXact2014/extensions">
   <ipxact:vendor>Altera</ipxact:vendor>
   <ipxact:library>ace5lite_cache_coherency_translator</ipxact:library>
   <ipxact:name>altera_ace5lite_cache_coherency_translator_inst</ipxact:name>
-  <ipxact:version>2.1.7</ipxact:version>
+  <ipxact:version>2.2.0</ipxact:version>
   <ipxact:busInterfaces>
     <ipxact:busInterface>
       <ipxact:name>clk</ipxact:name>
-      <ipxact:busType vendor="intel" library="intel" name="clock" version="26.3"></ipxact:busType>
+      <ipxact:busType vendor="altera" library="altera" name="clock" version="26.3"></ipxact:busType>
       <ipxact:abstractionTypes>
         <ipxact:abstractionType>
-          <ipxact:abstractionRef vendor="intel" library="intel" name="clock" version="26.3"></ipxact:abstractionRef>
+          <ipxact:abstractionRef vendor="altera" library="altera" name="clock" version="26.3"></ipxact:abstractionRef>
           <ipxact:portMaps>
             <ipxact:portMap>
               <ipxact:logicalPort>
@@ -55,10 +55,10 @@ Altera and sold by Altera or its authorized distributors.-->
     </ipxact:busInterface>
     <ipxact:busInterface>
       <ipxact:name>reset</ipxact:name>
-      <ipxact:busType vendor="intel" library="intel" name="reset" version="26.3"></ipxact:busType>
+      <ipxact:busType vendor="altera" library="altera" name="reset" version="26.3"></ipxact:busType>
       <ipxact:abstractionTypes>
         <ipxact:abstractionType>
-          <ipxact:abstractionRef vendor="intel" library="intel" name="reset" version="26.3"></ipxact:abstractionRef>
+          <ipxact:abstractionRef vendor="altera" library="altera" name="reset" version="26.3"></ipxact:abstractionRef>
           <ipxact:portMaps>
             <ipxact:portMap>
               <ipxact:logicalPort>
@@ -87,10 +87,10 @@ Altera and sold by Altera or its authorized distributors.-->
     </ipxact:busInterface>
     <ipxact:busInterface>
       <ipxact:name>m_ace5lite</ipxact:name>
-      <ipxact:busType vendor="intel" library="intel" name="ace5lite" version="26.3"></ipxact:busType>
+      <ipxact:busType vendor="altera" library="altera" name="ace5lite" version="26.3"></ipxact:busType>
       <ipxact:abstractionTypes>
         <ipxact:abstractionType>
-          <ipxact:abstractionRef vendor="intel" library="intel" name="ace5lite" version="26.3"></ipxact:abstractionRef>
+          <ipxact:abstractionRef vendor="altera" library="altera" name="ace5lite" version="26.3"></ipxact:abstractionRef>
           <ipxact:portMaps>
             <ipxact:portMap>
               <ipxact:logicalPort>
@@ -625,10 +625,10 @@ Altera and sold by Altera or its authorized distributors.-->
     </ipxact:busInterface>
     <ipxact:busInterface>
       <ipxact:name>s_axi</ipxact:name>
-      <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+      <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
       <ipxact:abstractionTypes>
         <ipxact:abstractionType>
-          <ipxact:abstractionRef vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:abstractionRef>
+          <ipxact:abstractionRef vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:abstractionRef>
           <ipxact:portMaps>
             <ipxact:portMap>
               <ipxact:logicalPort>
@@ -2766,7 +2766,7 @@ Altera and sold by Altera or its authorized distributors.-->
       <ipxact:vendor>Altera</ipxact:vendor>
       <ipxact:library>ace5lite_cache_coherency_translator</ipxact:library>
       <ipxact:name>altera_ace5lite_cache_coherency_translator</ipxact:name>
-      <ipxact:version>2.1.7</ipxact:version>
+      <ipxact:version>2.2.0</ipxact:version>
     </altera:entity_info>
     <altera:altera_module_parameters>
       <ipxact:parameters>
@@ -2925,15 +2925,55 @@ Altera and sold by Altera or its authorized distributors.-->
           <ipxact:displayName>Data Width</ipxact:displayName>
           <ipxact:value>256</ipxact:value>
         </ipxact:parameter>
-        <ipxact:parameter parameterId="ARUSER_OVERRIDE" type="string">
+        <ipxact:parameter parameterId="ARUSER_OVERRIDE" type="int">
           <ipxact:name>ARUSER_OVERRIDE</ipxact:name>
           <ipxact:displayName>ARUSER_OVERRIDE</ipxact:displayName>
           <ipxact:value>4</ipxact:value>
         </ipxact:parameter>
-        <ipxact:parameter parameterId="AWUSER_OVERRIDE" type="string">
+        <ipxact:parameter parameterId="AWUSER_OVERRIDE" type="int">
           <ipxact:name>AWUSER_OVERRIDE</ipxact:name>
           <ipxact:displayName>AWUSER_OVERRIDE</ipxact:displayName>
           <ipxact:value>4</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="USE_WUSER" type="int">
+          <ipxact:name>USE_WUSER</ipxact:name>
+          <ipxact:displayName>USE_WUSER</ipxact:displayName>
+          <ipxact:value>1</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="USE_BUSER" type="int">
+          <ipxact:name>USE_BUSER</ipxact:name>
+          <ipxact:displayName>USE_BUSER</ipxact:displayName>
+          <ipxact:value>1</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="USE_RUSER" type="int">
+          <ipxact:name>USE_RUSER</ipxact:name>
+          <ipxact:displayName>USE_RUSER</ipxact:displayName>
+          <ipxact:value>1</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="AWUSER_WIDTH" type="int">
+          <ipxact:name>AWUSER_WIDTH</ipxact:name>
+          <ipxact:displayName>AWUSER Width</ipxact:displayName>
+          <ipxact:value>8</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="ARUSER_WIDTH" type="int">
+          <ipxact:name>ARUSER_WIDTH</ipxact:name>
+          <ipxact:displayName>ARUSER Width</ipxact:displayName>
+          <ipxact:value>8</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="WUSER_WIDTH" type="int">
+          <ipxact:name>WUSER_WIDTH</ipxact:name>
+          <ipxact:displayName>WUSER Width</ipxact:displayName>
+          <ipxact:value>8</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="RUSER_WIDTH" type="int">
+          <ipxact:name>RUSER_WIDTH</ipxact:name>
+          <ipxact:displayName>RUSER Width</ipxact:displayName>
+          <ipxact:value>8</ipxact:value>
+        </ipxact:parameter>
+        <ipxact:parameter parameterId="BUSER_WIDTH" type="int">
+          <ipxact:name>BUSER_WIDTH</ipxact:name>
+          <ipxact:displayName>BUSER Width</ipxact:displayName>
+          <ipxact:value>8</ipxact:value>
         </ipxact:parameter>
       </ipxact:parameters>
     </altera:altera_module_parameters>
@@ -2981,7 +3021,7 @@ Altera and sold by Altera or its authorized distributors.-->
    {
       datum _originalVersion
       {
-         value = "2.1.6";
+         value = "2.1.7";
          type = "String";
       }
       datum _sortIndex

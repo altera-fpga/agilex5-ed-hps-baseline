@@ -5,7 +5,7 @@ repos:
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
     branch: wrynose
-    commit: 70a5d5a65d7237cfe978961fa4d8765c895cddc8
+    commit: 964b5c0f2bc99659767faa0a2f5d002c2da4ed13
 
   meta-openembedded:
     layers:

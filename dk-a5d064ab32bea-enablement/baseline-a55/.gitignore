@@ -14,6 +14,8 @@ serv_req_info.txt
 *.qws
 *.qdf
 *.rpt
+/.quartus/
+*.tcl.history*
 
 # IP generated subdirectories (top-level custom IP)
 /src/ip/*

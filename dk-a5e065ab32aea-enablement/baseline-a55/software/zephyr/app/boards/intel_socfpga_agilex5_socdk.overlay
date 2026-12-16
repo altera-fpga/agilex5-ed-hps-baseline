@@ -1,0 +1,45 @@
+/*
+ * Application board overlay (auto-applied as app/boards/<BOARD>.overlay).
+ *
+ * App-only HPS enables (timers, QSPI, SD/MMC, DMA, SiP).
+ * Design soft IP: -S baseline-a55 → boards/custom_baseline_a55.overlay
+ */
+
+&timer0 {
+	status = "okay";
+};
+
+&timer1 {
+	status = "okay";
+};
+
+&timer2 {
+	status = "okay";
+};
+
+&qspi {
+	status = "okay";
+};
+
+&dma0 {
+	status = "okay";
+};
+
+&dma1 {
+	status = "okay";
+};
+
+&sip_smc {
+	status = "okay";
+	zephyr,num-clients = <5>;
+};
+
+&sdmmc {
+	status = "okay";
+
+	mmc {
+		compatible = "zephyr,sdmmc-disk";
+		disk-name = "SD";
+		status = "okay";
+	};
+};

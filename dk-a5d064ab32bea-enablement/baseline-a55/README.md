@@ -1,8 +1,6 @@
-# HPS Baseline-A55 System Example Design with HPS Expansion Board for Agilex 5 FPGA D-Series 064B Premium Development Kit
+# HPS Baseline-A55 System Example Design with HPS Expansion Board for Agilex 5 FPGA D-Series 064A Premium Development Kit
 
-HPS Baseline-A55 System Example Design for Agilex 5 FPGA D-Series 064B Premium Development Kit with Out of Box Experience (OOBE) daughter card, which is also known as HPS Enablement Expansion Board.
-
-> **Note:** This design is not fully validated yet for this release.
+HPS Baseline-A55 System Example Design for Agilex 5 FPGA D-Series 064A Premium Development Kit with Out of Box Experience (OOBE) daughter card, which is also known as HPS Enablement Expansion Board.
 
 ## Description
 
@@ -38,12 +36,12 @@ Refer to the Agilex 5 D-Series Premium Development Kit Baseline System Example D
 ## Project Details
 
 - **Family**: Agilex 5 D-Series
-- **Quartus Version**: 26.3
-- **Development Kit**: TBD
+- **Quartus Version**: 26.3.1
+- **Development Kit**: Agilex 5 FPGA D-Series 064A Premium Dev Kit DK-A5D064AB32BEA
 - **Device Part**: A5DD064AB32BE1V
 - **Category**: HPS
 - **Source**: Quartus Prime Pro
-- **URL**: https://github.com/altera-fpga/agilex5-ed-hps-baseline
+- **URL**: https://github.com/altera-fpga/agilex5e-ed-gsrd
 - **Design Package**: dk-a5d064ab32bea-enablement-baseline-a55.zip
 - **Documentations**: TBD
 
@@ -52,7 +50,7 @@ Refer to the Agilex 5 D-Series Premium Development Kit Baseline System Example D
 - **Title**: HPS Baseline System Example Design User Guide for the Agilex 5 D-Series Premium Development Kit
 **URL**: TBD
 ## Design overview
-![Block Diagram Baseline-A55 design overview](images/oobe-baseline-overview-no-f2h-no-ilc.png)
+![Block Diagram Baseline-A55 design overview](images/oobe-baseline-overview-no-f2h.png)
 
 ## Hard Processor System (HPS)
 This design's HPS configuration matches the board schematic.
@@ -64,10 +62,10 @@ Refer to [External Memory Interfaces (EMIF) IP User Guide: Agilex 5 FPGAs and So
 
 ## Bridges
 Bridges are used to move data between FPGA fabric and HPS logic.
-Refer to [HPS Bridges](https://docs.altera.com/r/docs/813752/26.3/hard-processor-system-component-reference-manual-agilex-5-socs/fpga-bridges).
+Refer to [HPS Bridges](https://docs.altera.com/r/docs/813752/26.1.1/hard-processor-system-component-reference-manual-agilex-5-socs/fpga-bridges).
 
 The HPS address map and the FPGA address map are the same for Agilex 5.
-Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical) for more information.
+Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical) for more information.
 
 Therefore, when accessing HPS logic in uboot or linux, the base address would be the same as, when using [NiosV Subsystem](#niosv-subsystem) from FPGA fabric.
 
@@ -80,21 +78,23 @@ Therefore, when accessing HPS logic in uboot or linux, the base address would be
 ## Core Subsystem
 
 ### NiosV Subsystem
-In the NiosV subsystem, the JTAG Avalon Master Bridge IP interface allows access to the peripherals in the FPGA with System Console. This access does not rely on HPS software drivers. Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.3/quartus-prime-pro-edition-user-guide/analyzing-and-debugging-designs-with-system-console) for information about system console.
+In the NiosV subsystem, the JTAG Avalon Master Bridge IP interface allows access to the peripherals in the FPGA with System Console. This access does not rely on HPS software drivers. Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.1/quartus-prime-pro-edition-user-guide/analyzing-and-debugging-designs-with-system-console) for information about system console.
 
 ### Peripherals
 | Peripheral | Address Offset | Size (bytes) | Attribute | Interrupt Number
 | :-- | :-- | :-- | :-- | :-- |
+| interval_timer | 0x0000_0000 | 32 | Interval timer | 1 |
+| interrupt_latency_counter | 0x0000_0100 | 256 | Measures interval timer interrupt latency | None |
 | sysid | 0x0001_0000 | 8 | Unique system ID   | None |
 | led_pio | 0x0001_0080 | 16 | LED outputs   | None |
 | button_pio | 0x0001_0060 | 16 | Push button inputs | 0 |
 | dipsw_pio | 0x0001_0070 | 16 | DIP switch inputs | None |
 
 #### Notes
-- There are 4 user DIP switch inputs, 4 user push-button inputs and 4 LED outputs that is connected to fpga pins on Agilex 5 FPGA D-Series 064B Premium Development Kit.
+- There are 4 user DIP switch inputs, 4 user push-button inputs and 4 LED outputs that is connected to fpga pins on Agilex 5 FPGA D-Series 064A Premium Development Kit.
   -  Only the lower three bits of LED outputs are available for software to control. The most significant bit of the LED is used in the design top module as heartbeat led. This LED blinks when the fpga design is loaded. Users will not be able to control this LED with HPS software, for example U-Boot or Linux.
-- The peripheral components in core subsystem can be accessed via the LWS2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical).
-- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to fpga2hps_interrupt_irq0[0] in [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps).
+- The peripheral components in core subsystem can be accessed via the LWS2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical).
+- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to fpga2hps_interrupt_irq0[0] in [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps).
 
 ## Binaries location
 After build, the bitstream (sof) can be found in output_files folder.
@@ -119,12 +119,12 @@ make output_files/prep-baseline_a55.done
 ```bash
 cd sim
 ```
-   Depending on simulator license, execute the appropriate shell script to start the simulation. For example:
+   Depending on simulator license, execute the appropriate shell script to start the simulation. For example: 
    For VCS (3-step) simulator,
 ```bash
 ./runvcs.sh
-```
-   For QuestaSim and Questa FE simulator,
+``` 
+   For QuestaSim and Questa FE simulator, 
 ```bash
 ./runquesta.sh
 ```

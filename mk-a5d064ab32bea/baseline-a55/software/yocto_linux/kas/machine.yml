@@ -3,7 +3,7 @@ header:
 
 local_conf_header:
   machine: |
-    MACHINE = "agilex5e"
+    MACHINE = "agilex5d"
     LINUX_DTS_FILE = "socfpga_agilex5_socdk_modular.dts"
     CUSTOM_LINUX_DTS_FILE = "baseline_a55.dts"
     UBOOT_DEFCONFIG = "socfpga_agilex5_modular_defconfig"

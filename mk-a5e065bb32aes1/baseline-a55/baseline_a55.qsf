@@ -25,7 +25,7 @@
 
 
 # Quartus version assignments
-set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.1 Pro Edition"
 
 
 # Device properties
@@ -58,8 +58,6 @@ set_global_assignment -name POWER_DEFAULT_TOGGLE_RATE 20%
 set_global_assignment -name POWER_DEFAULT_INPUT_IO_TOGGLE_RATE 20%
 # Promote pins without location assignments to errors
 set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
-# workaround to regenerate HPS EMIF IP and prevent synthesis error
-set_global_assignment -name PROJECT_IP_REGENERATION_POLICY ALWAYS_REGENERATE_IP
 
 
 # Configuration Assignments
@@ -82,18 +80,18 @@ set_instance_assignment -name INPUT_TERMINATION OFF -to pll_refclk_100
 set_location_assignment PIN_BU28 -to fpga_reset_n
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_reset_n -entity baseline_a55
 set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_reset_n
-set_location_assignment PIN_CF12 -to fpga_user_leds[0]
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_leds[0] -entity baseline_a55
-set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to fpga_user_leds[0] -entity baseline_a55
+set_location_assignment PIN_CF12 -to fpga_user_leds
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_leds -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to fpga_user_leds -entity baseline_a55
 set_location_assignment PIN_BU22 -to fpga_user_switches[0]
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_switches[0] -entity baseline_a55
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to fpga_user_switches[0] -entity baseline_a55
 set_location_assignment PIN_CH12 -to fpga_user_switches[1]
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_switches[1] -entity baseline_a55
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to fpga_user_switches[1] -entity baseline_a55
-set_location_assignment PIN_BW19 -to fpga_user_push_buttons[0]
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_buttons[0] -entity baseline_a55
-set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_user_push_buttons[0]
+set_location_assignment PIN_BW19 -to fpga_user_push_buttons
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_buttons -entity baseline_a55
+set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_user_push_buttons
 
 set_location_assignment PIN_BU31 -to usb31_io_vbus_det
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_vbus_det -entity baseline_a55
@@ -263,7 +261,7 @@ set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX
 
 # Variant IP source files
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/agilex_hps.ip -tag "vds::hps_subsys"
-set_global_assignment -name IP_FILE src/ip/emif_io96b_hps.ip
+set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/hps_subsys_emif_io96b_ecc_hps.ip -tag "vds::hps_subsys"
 set_global_assignment -name VDS_FILE src/vds/hps_subsys/hps_subsys.vds -tag "vds::hps_subsys"
 
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/system_clock.ip -tag "vds::fabric_subsys"
@@ -319,3 +317,5 @@ set_global_assignment -name SDC_FILE jtag.sdc
 
 # Design Assistant files
 set_global_assignment -name DESIGN_ASSISTANT_WAIVER_FILE baseline_a55.dawf
+set_global_assignment -name PWRMGT_VOLTAGE_OUTPUT_FORMAT "LINEAR FORMAT"
+set_global_assignment -name PWRMGT_LINEAR_FORMAT_N "-12"

@@ -1,0 +1,109 @@
+diff --git a/arch/arm64/core/mmu.c b/arch/arm64/core/mmu.c
+index 15b19363..989ec637 100644
+--- a/arch/arm64/core/mmu.c
++++ b/arch/arm64/core/mmu.c
+@@ -855,7 +855,16 @@ static uint64_t get_region_desc(uint32_t attrs)
+ #endif
+ 
+ 		if (mem_type == MT_NORMAL || mem_type == MT_NORMAL_WT) {
++#if defined(CONFIG_INTEL_SOCFPGA_OCRAM_BOOT)
++			/*
++			 * OCRAM cannot handle ISH coherency transactions. Use
++			 * Non-Shareable so the CPU caches the data (NSH+WBWA) without
++			 * generating ISH snoop requests toward the OCRAM controller.
++			 */
++			desc |= PTE_BLOCK_DESC_NON_SHARE;
++#else
+ 			desc |= PTE_BLOCK_DESC_INNER_SHARE;
++#endif
+ 		} else {
+ 			desc |= PTE_BLOCK_DESC_OUTER_SHARE;
+ 		}
+@@ -1135,6 +1144,10 @@ static uint64_t get_tcr(int el)
+ 	/*
+ 	 * Translation table walk is cacheable, inner/outer WBWA and
+ 	 * inner shareable.
++	 *
++	 * OCRAM_BOOT: page tables reside in OCRAM which rejects ISH/OSH
++	 * coherency transactions.  Use Non-Shareable to avoid SErrors
++	 * during the page table walk.
+ 	 */
+ #if defined(CONFIG_ARM64_PAGE_SIZE_64KB)
+ 	tcr |= TCR_TG1_64K | TCR_TG0_64K;
+@@ -1143,7 +1156,11 @@ static uint64_t get_tcr(int el)
+ #else
+ 	tcr |= TCR_TG1_4K | TCR_TG0_4K;
+ #endif
++#if defined(CONFIG_INTEL_SOCFPGA_OCRAM_BOOT)
++	tcr |= TCR_SHARED_NON | TCR_ORGN_WBWA | TCR_IRGN_WBWA;
++#else
+ 	tcr |= TCR_SHARED_INNER | TCR_ORGN_WBWA | TCR_IRGN_WBWA;
++#endif
+ 
+ 	return tcr;
+ }
+@@ -1156,6 +1173,16 @@ static uint64_t get_tcr(int el)
+  */
+ static ALWAYS_INLINE void invalidate_boot_stack(void)
+ {
++#if defined(CONFIG_INTEL_SOCFPGA_OCRAM_BOOT)
++	/*
++	 * The boot stack lives in OCRAM. VA-based cache maintenance
++	 * (DC IVAC/CIVAC) on OCRAM raises an SError from the OCRAM
++	 * controller. The D-cache is still off here (deferred to the
++	 * M+C write below) and ATF invalidated it before handoff, so
++	 * there are no stale lines to discard. Skip entirely.
++	 */
++	return;
++#else
+ 	uintptr_t sp;
+ 	size_t i;
+ 
+@@ -1170,6 +1197,7 @@ static ALWAYS_INLINE void invalidate_boot_stack(void)
+ 	/* MMU off: prior stack writes must complete before DC IVAC */
+ 	barrier_dmem_fence_full();
+ 	(void)arch_dcache_invd_range(z_interrupt_stacks[i], sizeof(z_interrupt_stacks[i]));
++#endif /* CONFIG_INTEL_SOCFPGA_OCRAM_BOOT */
+ }
+ 
+ static void enable_mmu_el1(struct arm_mmu_ptables *ptables, unsigned int flags)
+diff --git a/arch/arm64/core/reset.S b/arch/arm64/core/reset.S
+index 23bee9a1..fe82d9b0 100644
+--- a/arch/arm64/core/reset.S
++++ b/arch/arm64/core/reset.S
+@@ -201,7 +201,13 @@ secondary_core:
+ 
+ primary_core:
+ #endif
+-#ifdef CONFIG_ARM_MMU
++/*
++ * OCRAM_BOOT: image RAM is HPS OCRAM, where VA-based cache maintenance
++ * (DC IVAC/CIVAC) raises an SError from the OCRAM controller. The data
++ * cache is off until enable_mmu_el1() and ATF invalidates it before the
++ * BL33 handoff, so there are no stale lines to drop. Skip the loop.
++ */
++#if defined(CONFIG_ARM_MMU) && !defined(CONFIG_INTEL_SOCFPGA_OCRAM_BOOT)
+ 	/*
+ 	 * The MMU is off, so nothing written so far went through the data
+ 	 * cache, but a previous boot stage may have left lines over our RAM.
+diff --git a/arch/arm64/core/reset.c b/arch/arm64/core/reset.c
+index 257c2a24..8855b801 100644
+--- a/arch/arm64/core/reset.c
++++ b/arch/arm64/core/reset.c
+@@ -306,8 +306,16 @@ void z_arm64_el1_init(void)
+ 	reg = read_sctlr_el1();
+ 	reg |= (SCTLR_EL1_RES1 |	/* RES1 */
+ 		SCTLR_I_BIT |		/* Enable i-cache */
++#if !defined(CONFIG_INTEL_SOCFPGA_OCRAM_BOOT)
+ 		SCTLR_C_BIT |		/* Enable d-cache */
++#endif
+ 		SCTLR_SA_BIT);		/* Enable SP alignment check */
++	/*
++	 * For OCRAM_BOOT: D-Cache is intentionally deferred until
++	 * enable_mmu_el1() sets M+C atomically. Enabling D-Cache before
++	 * the MMU is up would use default Inner-Shareable attributes,
++	 * causing SError from the non-shareable OCRAM controller.
++	 */
+ 
+ #ifdef CONFIG_ARM_PAC
+ 	/* Set a default APIA key BEFORE enabling PAC */

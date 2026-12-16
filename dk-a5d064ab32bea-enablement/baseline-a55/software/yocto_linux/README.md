@@ -222,7 +222,7 @@ After the build, the generated binaries can be found in ```build/tmp/deploy/imag
 |kernel.itb										|Linux kernel Image (Image + DTB + RBF, if RBF programming is enabled). |
 |socfpga_agilex5_vanilla.dtb					|Basic/Minimal device tree blob for Linux Kernel.                 	    |
 |socfpga_agilex5_socdk.dtb						|Dev kit specific and full featured Device tree blob for Linux Kernel.  |
-|console-image-minimal-agilex5e.rootfs.tar.gz	|console-image-minimal rootfs.					                        |
+|console-image-minimal-agilex5d.rootfs.tar.gz	|console-image-minimal rootfs.					                        |
 |console-image-minimal-agilex5_nor.ubifs        |QSPI boot mode specific console-image-minimal rootfs.                  |
 |console-image-minimal-agilex5.cpio.gz.u-boot	|console-image-minimal for RAMDISK boot.                                |
 |gsrd-console-image-agilex5.cpio.gz.u-boot      |gsrd-console-image for RAMDISK boot.                                   |
@@ -247,14 +247,14 @@ $ run
 
 **Example Usage**
 ```bash
-$ ./runsimics.sh sdmmc /<workspace>/applications.fpga.soc.agilex5e-ed-ghrd/<devkit>/<design>/software/yocto_linux/build/tmp/deploy/images/<agilex5e>/
+$ ./runsimics.sh sdmmc /<workspace>/applications.fpga.soc.agilex5e-ed-ghrd/<devkit>/<design>/software/yocto_linux/build/tmp/deploy/images/<agilex5d>/
 $ run
 ```
 
 [or]
 
 ```bash
-$ ./runsimics.sh sdmmc ../../software/yocto_linux/build/tmp/deploy/images/agilex5e/
+$ ./runsimics.sh sdmmc ../../software/yocto_linux/build/tmp/deploy/images/agilex5d/
 $ run
 ```
 

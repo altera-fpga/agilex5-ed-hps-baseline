@@ -28,7 +28,7 @@ This is only applicable if the feature is enabled.
 - Time-Sensitive Networking (TSN): PHY configuration 2 (RGMII from FPGA HVIO)
 
 ## Dependency
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3.1
 * Supported Altera Development Kit
   - Agilex 5 FPGA E-Series 065B Premium Development Kit (ES) DK-A5E065BB32AES1
   - Agilex 5 FPGA E-Series 065B Premium Development Kit DK-A5E065BB32AEA
@@ -39,9 +39,9 @@ This is only applicable if the feature is enabled.
   - Agilex 5 FPGA E-Series 065A Modular Development Kit MK-A5E065AB32AEA
   ![Agilex 5 E-Series Modular Development Kit](images/agilex5-modular-devkit-es.png)
   - Agilex 5 FPGA E-Series 013B Development Kit DK-A5E013BM16AEA
-  ![Agilex 5 E-Series 013B Development Kit](images/agilex5-013b-devkit.png)
-  - Agilex 5 FPGA D-Series 064B Premium Development Kit DK-A5D064AB32BEA
-  - Agilex 5 FPGA D-Series 064B Modular Development Kit MK-A5D064AB32BEA
+  ![Agilex 5 E-Series Modular Development Kit](images/agilex5-013b-devkit.png)
+  - Agilex 5 FPGA D-Series 064A Premium Development Kit DK-A5D064AB32BEA
+  - Agilex 5 FPGA D-Series 064A Modular Development Kit MK-A5D064AB32BEA
   - Terasic DE25 Nano Development and Education Board
   - Terasic DE25-Standard Development and Education Kit
 
@@ -52,13 +52,13 @@ This is only applicable if the feature is enabled.
 
 Several tools are required to be in the path.
 
-* Altera Quartus Prime 26.3
+* Altera Quartus Prime 26.3.1
 * Python 3.11.5 (only required when using command line to build)
 
 ### Example Setup for Altera Quartus Prime tools
 This is recommended, when using command line to build.
 ```bash
-export QUARTUS_ROOTDIR=~/alteraFPGA_pro/26.3/quartus
+export QUARTUS_ROOTDIR=~/alteraFPGA_pro/26.3.1/quartus
 ```
 Note: Adapt the path above to where Quartus Prime is installed.
 
@@ -141,14 +141,6 @@ Platform index: [dk-a5e013bm16aea](dk-a5e013bm16aea/README.md)
   Baseline-A55 design for the A5ED013 Development Kit.
   This design boots from Arm Cortex-A55 core 0 processor.
 
-### Agilex 5 FPGA E-Series 013B Development Kit DK-A5E013BM16AEA — TSN Daughter Card
-
-Platform index: [dk-a5e013bm16aea-tsn-dc](dk-a5e013bm16aea-tsn-dc/README.md)
-
-* [dk-a5e013bm16aea-tsn-dc/tsn-rgmii-hvio](dk-a5e013bm16aea-tsn-dc/tsn-rgmii-hvio/README.md) :
-  TSN RGMII HVIO design for the A5ED013 Development Kit with TSN daughter card.
-  This design is not fully validated yet for this release.
-
 ### Agilex 5 FPGA E-Series 065B Premium Development Kit DK-A5E065BB32AEA
 
 Platform index: [dk-a5e065bb32aea-enablement](dk-a5e065bb32aea-enablement/README.md)
@@ -179,7 +171,7 @@ Platform index: [dk-a5e065bb32aea-nand](dk-a5e065bb32aea-nand/README.md)
   Baseline-A55 design for the A5ED065 Premium Devkit with HPS NAND Board.
   This design boots from NAND flash on the daughter card.
 
-### Agilex 5 FPGA E-Series 065A Premium Development Kit DK-A5E065AB32AEA with speed grade 1 device
+### Agilex 5 FPGA E-Series 065B Production Premium Development Kit DK-A5E065AB32AEA with speed grade 1 device
 
 Platform index: [dk-a5e065ab32aea-enablement](dk-a5e065ab32aea-enablement/README.md)
 
@@ -188,10 +180,6 @@ Refer to the individual README for details of each design.
 * [dk-a5e065ab32aea-enablement/baseline-a55](dk-a5e065ab32aea-enablement/baseline-a55/README.md) :
   Baseline-A55 design for the A5ED065 Premium Devkit with HPS Enablement Expansion Board.
   This design boots from Arm Cortex-A55 core 0 processor.
-
-* [dk-a5e065ab32aea-enablement/baseline-a55-fpga-first](dk-a5e065ab32aea-enablement/baseline-a55-fpga-first/README.md) :
-  FPGA First Baseline-A55 design for the A5ED065 Premium Devkit with HPS Enablement Expansion Board.
-  FPGA fabric is configured before HPS release; this design boots from Arm Cortex-A55 core 0 processor.
 
 * [dk-a5e065ab32aea-enablement/baseline-a76](dk-a5e065ab32aea-enablement/baseline-a76/README.md) :
   Baseline-A76 design for the A5ED065 Premium Devkit with HPS Enablement Expansion Board.
@@ -217,40 +205,43 @@ Platform index: [dk-a5e065ab32aea-nand](dk-a5e065ab32aea-nand/README.md)
   Baseline-A55 design for the A5ED065 Premium Devkit with HPS NAND Board.
   This design boots from NAND flash on the daughter card.
 
-### Agilex 5 FPGA E-Series 065B Modular Development Kit MK-A5E065BB32AEA with speed grade 4 device.
+### Agilex 5 FPGA E-Series 065B Modular Development Kit MK-A5E065AB32AEA with speed grade 4 device.
 
 Platform index: [mk-a5e065bb32aea](mk-a5e065bb32aea/README.md)
 
 * [mk-a5e065bb32aea/baseline-a55](mk-a5e065bb32aea/baseline-a55/README.md) :
   Baseline-A55 design for the A5ED065 Modular Devkit.
 
-### Agilex 5 FPGA E-Series 065A Modular Development Kit MK-A5E065AB32AEA with speed grade 1 device.
+### Agilex 5 FPGA E-Series 065B Modular Development Kit MK-A5E065AB32AEA with speed grade 1 device.
 
 Platform index: [mk-a5e065ab32aea](mk-a5e065ab32aea/README.md)
 
 * [mk-a5e065ab32aea/baseline-a55](mk-a5e065ab32aea/baseline-a55/README.md) :
   Baseline-A55 design for the A5ED065 Modular Devkit.
 
-* [mk-a5e065ab32aea/desktop-linux-dp](mk-a5e065ab32aea/desktop-linux-dp/README.md) :
-  Desktop Linux with DisplayPort design for the A5ED065 Modular Devkit.
-  This design boots from Arm Cortex-A55 core 0 processor.
-
-### Agilex 5 FPGA D-Series 064B Premium Development Kit DK-A5D064AB32BEA
+### Agilex 5 FPGA D-Series 064A Premium Development Kit DK-A5D064AB32BEA
 
 Platform index: [dk-a5d064ab32bea-enablement](dk-a5d064ab32bea-enablement/README.md)
 
 * [dk-a5d064ab32bea-enablement/baseline-a55](dk-a5d064ab32bea-enablement/baseline-a55/README.md) :
   Baseline-A55 design for the A5ED064 Premium Devkit with HPS Enablement Expansion Board.
   This design boots from Arm Cortex-A55 core 0 processor.
-  This design is not fully validated yet for this release.
 
-### Agilex 5 FPGA D-Series 064B Modular Development Kit MK-A5D064AB32BEA
+* [dk-a5d064ab32bea-enablement/tsn-rgmii-hvio](dk-a5d064ab32bea-enablement/tsn-rgmii-hvio/README.md) :
+  TSN configuration 2 design with HPS RGMII routed through FPGA HVIO.
+
+Platform index: [dk-a5d064ab32bea-nand](dk-a5d064ab32bea-nand/README.md)
+
+* [dk-a5d064ab32bea-nand/baseline-a55](dk-a5d064ab32bea-nand/baseline-a55/README.md) :
+  Baseline-A55 design for the A5ED064 Premium Devkit with HPS NAND daughter card.
+  This design boots from Arm Cortex-A55 core 0 processor.
+
+### Agilex 5 FPGA D-Series 064A Modular Development Kit MK-A5D064AB32BEA
 
 Platform index: [mk-a5d064ab32bea](mk-a5d064ab32bea/README.md)
 
 * [mk-a5d064ab32bea/baseline-a55](mk-a5d064ab32bea/baseline-a55/README.md) :
   Baseline-A55 design for the A5ED064 Modular Devkit.
-  This design is not fully validated yet for this release.
 
 ### Terasic DE25 Nano Development and Education Board
 

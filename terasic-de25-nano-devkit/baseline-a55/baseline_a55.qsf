@@ -28,7 +28,7 @@
 # Quartus version assignments
 #============================================================
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION "25.1.0 PRO EDITION"
-set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.1 Pro Edition"
 
 #============================================================
 # Device properties
@@ -60,8 +60,6 @@ set_global_assignment -name FLOW_DISABLE_ASSEMBLER ON
 set_global_assignment -name FLOW_ENABLE_INTERACTIVE_TIMING_ANALYZER OFF
 # Promote pins without location assignments to errors
 set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
-# workaround to regenerate HPS EMIF IP and prevent synthesis error
-set_global_assignment -name PROJECT_IP_REGENERATION_POLICY ALWAYS_REGENERATE_IP
 
 #============================================================
 # Configuration Assignments
@@ -248,7 +246,7 @@ set_location_assignment PIN_T48 -to emif_hps_emif_oct_0_oct_rzqin
 # Variant IP source files
 #============================================================
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/agilex_hps.ip -tag "vds::hps_subsys"
-set_global_assignment -name IP_FILE src/ip/emif_io96b_hps.ip
+set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/hps_subsys_emif_io96b_ecc_hps.ip -tag "vds::hps_subsys"
 set_global_assignment -name VDS_FILE src/vds/hps_subsys/hps_subsys.vds -tag "vds::hps_subsys"
 
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/system_clock.ip -tag "vds::fabric_subsys"
@@ -264,6 +262,8 @@ set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/ocm.ip -tag "vd
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/lwh2f_axi_bridge.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/lwh2f_mm_bridge.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/f2sdram_adapter.ip -tag "vds::fabric_subsys"
+set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/fabric_subsys_u_interrupt_latency_counter.ip -tag "vds::fabric_subsys"
+set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/fabric_subsys_u_interval_timer.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/configuration_reset_release_to_debug_logic.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/sld_jtag_bridge_host.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_FILE src/vds/fabric_subsys/fabric_subsys.vds -tag "vds::fabric_subsys"

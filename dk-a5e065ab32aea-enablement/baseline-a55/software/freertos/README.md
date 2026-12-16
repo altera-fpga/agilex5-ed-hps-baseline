@@ -9,7 +9,8 @@ example design uses QSPI boot. Following is the top level view of the FreeRTOS f
 
 ```
 .
-├── XXX-app
+├── hello-world-app
+├── hsmp-hello-world-app
 ├── qspi_flash_image_agilex5_boot.pfg
 └── README.md
 
@@ -24,4 +25,7 @@ Ensure that the SOF file for your hardware design is successfully generated (eg.
 
 # Projects
 - **Hello World**
-Follow instructions in ```hello-world-app/README.md``` to build the FreeRTOS Hello World example design
+Follow instructions in [hello-world-app/README.md](hello-world-app/README.md) to build the FreeRTOS Hello World example design.
+
+- **HSMP Hello World**
+Follow instructions in [hsmp-hello-world-app/README.md](hsmp-hello-world-app/README.md) to build the four-core FreeRTOS HSMP Hello World example design.

@@ -1,0 +1,38 @@
+# Four independent single-core FreeRTOS guests, no Linux.
+AMP_FLAVOR := freertos_only
+FREERTOS_BUILD_BACKEND := freertos-socfpga
+
+BAO_PLATFORM := agilex5
+BAO_CONFIG := freertos_quad
+AGX5_MEM_GB := 2
+BAO_LOAD_ADDR := 0x90200000
+
+INSTANCES := 0 1 2 3
+
+# Every VM has a private Stage-2 address space, so all four images can use the
+# same IPA while Bao allocates distinct cache-colored backing pages.
+SAMPLE_INST_0 := quad_demo/collector
+MEM_BASE_INST_0 := 0x90000000
+MEM_SIZE_INST_0 := 0x01000000
+CORE_INST_0 := A55
+FRTOS_EXTRA_CMAKE_INST_0 := -DQUAD_SHMEM_BASE=0xC4000000
+
+SAMPLE_INST_1 := quad_demo/timer
+MEM_BASE_INST_1 := 0x90000000
+MEM_SIZE_INST_1 := 0x01000000
+CORE_INST_1 := A55
+FRTOS_EXTRA_CMAKE_INST_1 := -DQUAD_SHMEM_BASE=0xC4000000
+
+SAMPLE_INST_2 := quad_demo/ilc
+MEM_BASE_INST_2 := 0x90000000
+MEM_SIZE_INST_2 := 0x01000000
+CORE_INST_2 := A76
+FRTOS_EXTRA_CMAKE_INST_2 := -DQUAD_SHMEM_BASE=0xC4000000
+
+SAMPLE_INST_3 := quad_demo/gpio
+MEM_BASE_INST_3 := 0x90000000
+MEM_SIZE_INST_3 := 0x01000000
+CORE_INST_3 := A76
+FRTOS_EXTRA_CMAKE_INST_3 := -DQUAD_SHMEM_BASE=0xC4000000
+
+IPC_SHMEM_BASE := 0xC4000000

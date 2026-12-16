@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+# Out-of-tree module: drivers, libraries, and bindings for this design.
+name: agilex5_custom
+build:
+  # Path to the Kconfig file that will be sourced into Zephyr Kconfig tree under
+  # Zephyr > Modules > agilex5_custom. Path is relative from the root of this
+  # design folder (software/zephyr).
+  kconfig: Kconfig
+  # Path to the folder that contains the CMakeLists.txt file to be included by
+  # Zephyr build system. The `.` is the root of this design folder.
+  cmake: .
+  settings:
+    # Zephyr will use the `<dts_root>/dts` for additional dts files and
+    # `<dts_root>/dts/bindings` for additional dts binding files. The `.` is
+    # the root of this design folder.
+    dts_root: .
+    # Snippets under snippets/ (e.g. baseline-a55 for the design overlay).
+    snippet_root: .

@@ -119,8 +119,9 @@ FREERTOS_APPS_DIR   := $(SOLUTION_DIR)/freertos/apps
 -include $(CONFIG_DIR)/config.mk
 
 # ── Build flavor ──────────────────────────────────────────────────────────────
-# Selects the overall build flow. Set to `baremetal` in configs/<CONFIG>/config.mk
-# for the Bao + 2x bare-metal guest flow; defaults to the Linux+FreeRTOS flow.
+# Selects the overall build flow. `baremetal` builds the vendored two-guest
+# demo; `freertos_only` builds one-or-more freertos-socfpga guests with no
+# Linux/rootfs; all other values use the Linux+FreeRTOS flow.
 AMP_FLAVOR ?= linux_freertos
 
 # Baremetal-flavor sources (vendored in-tree, NOT fetched) + guest staging dir.
@@ -180,9 +181,9 @@ AGX5_MEM_GB     ?= 2
 ATF_PLAT        ?= agilex5
 UBOOT_DEFCONFIG ?= socfpga_agilex5_defconfig
 # U-Boot Kconfig fragment is a Bao-solution config. The two flavors boot
-# differently: linux_freertos sources a boot.scr; baremetal embeds the full
-# BOOTCOMMAND (fatload bao.bin -> go) and forces the SPL boot order to mmc.
-ifeq ($(AMP_FLAVOR),baremetal)
+# differently: Linux uses its own fragment; Bao-only flavors source boot.scr
+# and force the SPL boot order to mmc.
+ifneq ($(filter $(AMP_FLAVOR),baremetal freertos_only),)
 UBOOT_FRAGMENT  ?= $(SOLUTION_DIR)/uboot/configs/uboot.baremetal.cfg.frag
 UBOOT_PREP_CMD  := sed -i 's/u-boot,spl-boot-order.*/u-boot,spl-boot-order = \&mmc;/g' $(UBOOT_DIR)/arch/arm/dts/socfpga_agilex5_socdk-u-boot.dtsi 2>/dev/null || true
 else
@@ -233,6 +234,33 @@ SD_LAYOUT       ?= $(CONFIG_DIR)/sd-layout.mk
 #   make CONFIG=linux_freertos FPGA_RBF=/path/core.rbf sdcard  # with RBF
 FPGA_RBF ?=
 
+# ── Debug build ───────────────────────────────────────────────────────────────
+# DEBUG=1 builds images for JTAG source-level debugging (e.g. RiscFree IDE):
+#   Bao         Bao's DEBUG=y (-Og -g, bao.elf not stripped) -> out/bao.elf
+#   FreeRTOS    CMAKE_BUILD_TYPE=Debug (-O0 -g3). Missed ticks are dropped after
+#               a debugger halt instead of being caught up.
+#   bare-metal  guests always carry -g3 debug info -> out/baremetal-vm<N>.elf
+#   Linux       built as usual; vmlinux (kernel symbols) -> out/vmlinux
+# ATF, U-Boot and the rootfs are built the same as without DEBUG=1.
+#
+#   make CONFIG=freertos_quad DEBUG=1 FPGA_RBF=/path/core.rbf sdcard
+#
+# Only a command-line DEBUG counts: a DEBUG exported by the shell for other
+# tools must not change (or break) a normal build.
+ifeq ($(origin DEBUG),environment)
+DEBUG := 0
+endif
+DEBUG ?= 0
+ifeq ($(filter 0 1,$(DEBUG)),)
+$(error DEBUG must be 0 or 1 (got '$(DEBUG)'))
+endif
+# Sub-builds give DEBUG their own meaning (TF-A: DEBUG=1 builds a debug BL31
+# into build/<plat>/debug/). Keep it out of every sub-make's environment and
+# MAKEFLAGS; recursive calls into this Makefile pass it explicitly.
+unexport DEBUG
+MAKEOVERRIDES := $(filter-out DEBUG=%,$(MAKEOVERRIDES))
+FRTOS_BUILD_TYPE := $(if $(filter 1,$(DEBUG)),Debug,Release)
+
 # Cosmetic name written into the boot.scr header (mkimage -n). Not used by any
 # boot logic — the boot flow is board-agnostic.
 BOOT_LABEL := Agilex5 Bao AMP
@@ -251,7 +279,8 @@ JOBS ?= $(shell nproc 2>/dev/null || echo 4)
         openamp-fetch libmetal-fetch \
         libmetal-prepare openamp-prepare \
         apply-patches toolchains \
-        atf atf-clean uboot uboot-clean linux linux-loader freertos freertos-clean freertos-compile \
+        atf atf-clean uboot uboot-clean linux linux-loader freertos freertos-instance \
+        freertos-clean freertos-compile freertos-instance-compile \
         vm1 vm2 guests ilc ilc-clean \
         \
         bao bao-compile rootfs sdcard \
@@ -291,7 +320,9 @@ help:
 	@echo "  boot-scr         Compile configs/<CONFIG>/boot.cmd -> boot.scr"
 	@echo "  sdcard           Build complete SD image (default target)"
 	@echo "                     FPGA_RBF=<path>  embed an FPGA bitstream as fpga.rbf (optional)"
-	@echo "  clean            Remove $(BUILD_DIR)"
+	@echo "                     DEBUG=1          debuggable images: Bao + FreeRTOS debug builds,"
+	@echo "                                      bao.elf, guest ELFs, vmlinux in out/"
+	@echo "  clean            Remove all build/<CONFIG>/ dirs; CONFIG=<name> limits to that tree"
 	@echo "  distclean        clean + reset-sources"
 	@echo
 	@echo "Instance map:"
@@ -341,6 +372,9 @@ FETCH_ARGS := --manifest $(SOURCES_MANIFEST) --lock $(SOURCES_LOCK) --root $(SOL
 ifeq ($(AMP_FLAVOR),baremetal)
 FETCH_ONLY         := --only bao --only atf --only u-boot
 APPLY_PATCHES_ONLY := --only bao
+else ifeq ($(AMP_FLAVOR),freertos_only)
+FETCH_ONLY         := --only bao --only atf --only u-boot --only freertos-socfpga --only freertos-kernel
+APPLY_PATCHES_ONLY := --only bao --only atf --only u-boot --only freertos-socfpga
 else
 FETCH_ONLY         :=
 APPLY_PATCHES_ONLY := --only bao --only linux --only atf --only u-boot --only freertos-socfpga
@@ -440,6 +474,11 @@ endif
 	    ARCH=$(LINUX_ARCH) CROSS_COMPILE=$(LINUX_CROSS) -j$(JOBS) Image dtbs
 	mkdir -p $(OUT_DIR)
 	cp $(BUILD_DIR)/linux/arch/$(LINUX_ARCH)/boot/Image $(OUT_DIR)/Image
+	@if [ "$(DEBUG)" = 1 ]; then \
+	  cp $(BUILD_DIR)/linux/vmlinux $(OUT_DIR)/vmlinux; \
+	else \
+	  rm -f $(OUT_DIR)/vmlinux; \
+	fi
 
 # Wrap kernel Image + guest DTB into a single linux.bin via the lloader stub.
 # This is what Bao actually starts (it does not perform AArch64 Linux boot-
@@ -500,12 +539,37 @@ ifeq ($(AMP_FLAVOR),baremetal)
   BAO_MAKE_EXTRA += HOST_CC=$(HOST_CC)
 else ifeq ($(FREERTOS_BUILD_BACKEND),freertos-socfpga)
   BAO_EXTRA_DEPS += freertos
+  # Keep FRTOS_IMG_PATH for the existing single-guest config and expose an
+  # indexed path for configurations that embed multiple independent images.
   BAO_CPPFLAGS   += -DFRTOS_IMG_PATH=$(OUT_DIR)/freertos.bin
+  BAO_CPPFLAGS   += $(foreach i,$(INSTANCES),-DFRTOS_IMG_PATH_$(i)=$(OUT_DIR)/freertos-$(i).bin)
 endif
+ifeq ($(DEBUG),1)
+  BAO_MAKE_EXTRA += DEBUG=y
+endif
+# Bao's objects do not depend on its flags, so a build with a different DEBUG
+# value would reuse stale objects. The stamp records the last DEBUG value.
+BAO_DEBUG_STAMP := $(BUILD_DIR)/bao/.debug-$(DEBUG)
+define bao_debug_switch
+	@if [ ! -f $(BAO_DEBUG_STAMP) ]; then \
+	  echo ">>> Bao DEBUG=$(DEBUG) differs from the last build — removing Bao objects"; \
+	  rm -rf $(BAO_DIR)/build/$(BAO_PLATFORM)/$(BAO_CONFIG) $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG); \
+	  rm -f $(BUILD_DIR)/bao/.debug-*; \
+	fi
+endef
+define bao_debug_outputs
+	@touch $(BAO_DEBUG_STAMP)
+	@if [ "$(DEBUG)" = 1 ]; then \
+	  cp $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG)/bao.elf $(OUT_DIR)/bao.elf; \
+	else \
+	  rm -f $(OUT_DIR)/bao.elf; \
+	fi
+endef
 
 bao: check-config apply-patches $(BAO_EXTRA_DEPS)
 	@echo ">>> Building Bao ($(BAO_TAG)) platform=$(BAO_PLATFORM) config=$(CONFIG) mem=$(AGX5_MEM_GB)GB"
 	mkdir -p $(BUILD_DIR)/bao
+	$(bao_debug_switch)
 	$(MAKE) -C $(BAO_DIR) \
 	    PLATFORM=$(BAO_PLATFORM) \
 	    CONFIG_REPO=$(BAO_CONFIG_REPO) \
@@ -520,12 +584,14 @@ bao: check-config apply-patches $(BAO_EXTRA_DEPS)
 	@if [ -f $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG)/bao.bin ]; then \
 	  cp $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG)/bao.bin $(OUT_DIR)/bao.bin; \
 	fi
+	$(bao_debug_outputs)
 
 # Like `bao` but skips apply-patches — use when patches are already applied
 # and you only want to recompile (e.g. after editing config.c or a patch source).
 bao-compile: check-config $(BAO_EXTRA_DEPS)
 	@echo ">>> Building Bao ($(BAO_TAG)) platform=$(BAO_PLATFORM) config=$(CONFIG) mem=$(AGX5_MEM_GB)GB [no patch]"
 	mkdir -p $(BUILD_DIR)/bao
+	$(bao_debug_switch)
 	$(MAKE) -C $(BAO_DIR) \
 	    PLATFORM=$(BAO_PLATFORM) \
 	    CONFIG_REPO=$(BAO_CONFIG_REPO) \
@@ -540,6 +606,7 @@ bao-compile: check-config $(BAO_EXTRA_DEPS)
 	@if [ -f $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG)/bao.bin ]; then \
 	  cp $(BAO_DIR)/bin/$(BAO_PLATFORM)/$(BAO_CONFIG)/bao.bin $(OUT_DIR)/bao.bin; \
 	fi
+	$(bao_debug_outputs)
 
 # ---------------------------------------------------------------------------
 # Bare-metal guests + ILC standalone (baremetal flavor, vendored in-tree)
@@ -560,6 +627,11 @@ vm1: check-config
 	cp $(GUEST_DIR)/build/$(GUEST_PLATFORM)-vm1/baremetal-vm1.bin $(IMGS_DIR)/baremetal-vm1.bin
 	mkdir -p $(OUT_DIR)
 	cp $(IMGS_DIR)/baremetal-vm1.bin $(OUT_DIR)/baremetal-vm1.bin
+	@if [ "$(DEBUG)" = 1 ]; then \
+	  cp $(GUEST_DIR)/build/$(GUEST_PLATFORM)-vm1/baremetal-vm1.elf $(OUT_DIR)/baremetal-vm1.elf; \
+	else \
+	  rm -f $(OUT_DIR)/baremetal-vm1.elf; \
+	fi
 	@echo ">>> $(IMGS_DIR)/baremetal-vm1.bin  ($$(stat -c%s $(IMGS_DIR)/baremetal-vm1.bin) bytes)"
 
 vm2: check-config
@@ -574,6 +646,11 @@ vm2: check-config
 	cp $(GUEST_DIR)/build/$(GUEST_PLATFORM)-vm2/baremetal-vm2.bin $(IMGS_DIR)/baremetal-vm2.bin
 	mkdir -p $(OUT_DIR)
 	cp $(IMGS_DIR)/baremetal-vm2.bin $(OUT_DIR)/baremetal-vm2.bin
+	@if [ "$(DEBUG)" = 1 ]; then \
+	  cp $(GUEST_DIR)/build/$(GUEST_PLATFORM)-vm2/baremetal-vm2.elf $(OUT_DIR)/baremetal-vm2.elf; \
+	else \
+	  rm -f $(OUT_DIR)/baremetal-vm2.elf; \
+	fi
 	@echo ">>> $(IMGS_DIR)/baremetal-vm2.bin  ($$(stat -c%s $(IMGS_DIR)/baremetal-vm2.bin) bytes)"
 
 guests: vm1 vm2
@@ -592,84 +669,107 @@ ilc-clean:
 	rm -f $(OUT_DIR)/ilc_demo.bin
 
 # FreeRTOS build backend selection.
-#   freertos-socfpga -> CMake build of the selected app against freertos/src
-#                       with -DBAO_GUEST=ON; produces a single raw freertos.bin
-#                       linked at MEM_BASE_INST_0. Both shipped configs set it.
+#   freertos-socfpga -> one independent CMake tree per INSTANCES entry. Each
+#                       image is linked at MEM_BASE_INST_<n>, tuned for
+#                       CORE_INST_<n>, and copied to out/freertos-<n>.{bin,elf}.
+#                       A one-instance config also gets the legacy
+#                       out/freertos.{bin,elf} aliases.
 FREERTOS_BUILD_BACKEND ?=
 
 # ----- Backend: freertos-socfpga --------------------------------------------
 ifeq ($(FREERTOS_BUILD_BACKEND),freertos-socfpga)
 
-# Sample dir resolution. First-party apps live under freertos/apps/.
-# Fall back to the freertos-socfpga in-tree samples for older baselines.
-FRTOS_SAMPLE_DIR := $(firstword \
-  $(wildcard $(FREERTOS_APPS_DIR)/$(SAMPLE_INST_0)) \
-  $(wildcard $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/samples/$(SAMPLE_INST_0)) \
-  $(wildcard $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/$(SAMPLE_INST_0)))
-
-# CMake produces these names; the prefix `freertos_` comes from the per-sample
-# `project(freertos_<name> ...)` declaration in the sample's CMakeLists.txt.
-FRTOS_ELF := $(BUILD_DIR)/freertos/freertos_$(SAMPLE_INST_0).elf
-FRTOS_BIN := $(BUILD_DIR)/freertos/freertos_$(SAMPLE_INST_0).bin
-
-.PHONY: freertos freertos-clean freertos-compile
+# INSTANCE is set only in recursive freertos-instance invocations.
+FRTOS_SAMPLE     = $(SAMPLE_INST_$(INSTANCE))
+# Leaf name of SAMPLE_INST (e.g. quad_demo/collector -> collector). CMake
+# project() is always freertos_<leaf>, so nested paths stay valid.
+FRTOS_SAMPLE_LEAF = $(notdir $(FRTOS_SAMPLE))
+FRTOS_CORE       = $(or $(CORE_INST_$(INSTANCE)),A55)
+FRTOS_BUILD_DIR  = $(BUILD_DIR)/freertos-$(INSTANCE)
+FRTOS_SAMPLE_DIR = $(firstword \
+  $(wildcard $(FREERTOS_APPS_DIR)/$(FRTOS_SAMPLE)) \
+  $(wildcard $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/samples/$(FRTOS_SAMPLE)) \
+  $(wildcard $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/$(FRTOS_SAMPLE)))
+FRTOS_ELF        = $(FRTOS_BUILD_DIR)/freertos_$(FRTOS_SAMPLE_LEAF).elf
+FRTOS_BIN        = $(FRTOS_BUILD_DIR)/freertos_$(FRTOS_SAMPLE_LEAF).bin
+FRTOS_INSTANCE_CMAKE = $(FRTOS_EXTRA_CMAKE_INST_$(INSTANCE))
 
 # freertos-fetch is declared globally above and pulls in both the
 # freertos-socfpga port tree and the upstream FreeRTOS-Kernel via the manifest.
 
-# Per-sample CMake-time deps and extra -D flags.
-# rpmsg_console needs OpenAMP + libmetal vendored under <c>/src. Other samples
-# (e.g. main_blinky) leave both lists empty and build without them.
-FRTOS_SAMPLE_DEPS    :=
-FRTOS_SAMPLE_CMAKE   :=
-ifeq ($(SAMPLE_INST_0),rpmsg_console)
-  FRTOS_SAMPLE_DEPS  += libmetal-prepare openamp-prepare
-  FRTOS_SAMPLE_CMAKE += -DOPENAMP_SRC_DIR=$(OPENAMP_DIR) \
-                       -DLIBMETAL_SRC_DIR=$(LIBMETAL_DIR)
+# rpmsg_console alone needs OpenAMP + libmetal. The conditional is evaluated
+# in the recursive make after INSTANCE is known.
+ifeq ($(FRTOS_SAMPLE),rpmsg_console)
+freertos-instance: libmetal-prepare openamp-prepare
+FRTOS_INSTANCE_CMAKE += -DOPENAMP_SRC_DIR=$(OPENAMP_DIR) \
+                        -DLIBMETAL_SRC_DIR=$(LIBMETAL_DIR)
 endif
 
-freertos: check-config freertos-fetch $(FRTOS_SAMPLE_DEPS) apply-patches
+freertos: check-config freertos-fetch apply-patches
 	@command -v cmake >/dev/null 2>&1 \
 	  || { echo "ERROR: cmake not found (install cmake >= 3.15)"; exit 1; }
+	@set -e; for i in $(INSTANCES); do \
+	  $(MAKE) --no-print-directory CONFIG=$(CONFIG) DEBUG=$(DEBUG) INSTANCE=$$i freertos-instance; \
+	done
+	@if [ "$(words $(INSTANCES))" -eq 1 ]; then \
+	  i="$(firstword $(INSTANCES))"; \
+	  cp $(OUT_DIR)/freertos-$$i.elf $(OUT_DIR)/freertos.elf; \
+	  cp $(OUT_DIR)/freertos-$$i.bin $(OUT_DIR)/freertos.bin; \
+	fi
+
+freertos-instance: check-config
+	@[ -n "$(INSTANCE)" ] \
+	  || { echo "ERROR: INSTANCE is required (use the top-level 'freertos' target)"; exit 1; }
 	@[ -n "$(FRTOS_SAMPLE_DIR)" ] \
-	  || { echo "ERROR: SAMPLE_INST_0='$(SAMPLE_INST_0)' not found under $(FREERTOS_APPS_DIR), $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/{samples/,}"; exit 1; }
-	@echo ">>> Building freertos-socfpga FreeRTOS-on-Bao"
-	@echo "    sample = $(SAMPLE_INST_0)  ($(FRTOS_SAMPLE_DIR))"
-	@echo "    load   = $(MEM_BASE_INST_0)  size = $(MEM_SIZE_INST_0)"
-	rm -rf $(BUILD_DIR)/freertos
-	mkdir -p $(BUILD_DIR)/freertos $(OUT_DIR)
-	cd $(BUILD_DIR)/freertos && cmake \
+	  || { echo "ERROR: SAMPLE_INST_$(INSTANCE)='$(FRTOS_SAMPLE)' not found under $(FREERTOS_APPS_DIR), $(FREERTOS_SOCFPGA_DIR)/FreeRTOS/Demo/SOCFPGA/apps/{samples/,}"; exit 1; }
+	@echo ">>> Building FreeRTOS-on-Bao instance $(INSTANCE)"
+	@echo "    sample = $(FRTOS_SAMPLE)  ($(FRTOS_SAMPLE_DIR))"
+	@echo "    core   = $(FRTOS_CORE)"
+	@echo "    load   = $(MEM_BASE_INST_$(INSTANCE))  size = $(MEM_SIZE_INST_$(INSTANCE))"
+	rm -rf $(FRTOS_BUILD_DIR)
+	mkdir -p $(FRTOS_BUILD_DIR) $(OUT_DIR)
+	cd $(FRTOS_BUILD_DIR) && cmake \
 	    -DBAO_GUEST=ON \
-	    -DBAO_LOAD_ADDR=$(MEM_BASE_INST_0) \
-	    -DBAO_MEM_SIZE=$(MEM_SIZE_INST_0) \
+	    -DBAO_LOAD_ADDR=$(MEM_BASE_INST_$(INSTANCE)) \
+	    -DBAO_MEM_SIZE=$(MEM_SIZE_INST_$(INSTANCE)) \
 	    -DFREERTOS_SOCFPGA_DIR=$(FREERTOS_SOCFPGA_DIR) \
-	    -DSOC=AGILEX5 -DCORE=A55 -DSMP=OFF \
-	    -DCMAKE_BUILD_TYPE=Release \
-	    $(FRTOS_SAMPLE_CMAKE) \
+	    -DSOC=AGILEX5 -DCORE=$(FRTOS_CORE) -DSMP=OFF \
+	    -DCMAKE_BUILD_TYPE=$(FRTOS_BUILD_TYPE) \
+	    $(FRTOS_INSTANCE_CMAKE) \
 	    $(FRTOS_SAMPLE_DIR)
-	$(MAKE) -C $(BUILD_DIR)/freertos -j$(JOBS)
+	$(MAKE) -C $(FRTOS_BUILD_DIR) -j$(JOBS)
 	@[ -f $(FRTOS_BIN) ] || { echo "ERROR: missing $(FRTOS_BIN) — check the sample project() name"; exit 1; }
-	cp $(FRTOS_ELF) $(OUT_DIR)/freertos.elf
-	cp $(FRTOS_BIN) $(OUT_DIR)/freertos.bin
-	@echo ">>> $(OUT_DIR)/freertos.bin  ($$(stat -c%s $(OUT_DIR)/freertos.bin) bytes)"
+	cp $(FRTOS_ELF) $(OUT_DIR)/freertos-$(INSTANCE).elf
+	cp $(FRTOS_BIN) $(OUT_DIR)/freertos-$(INSTANCE).bin
+	@echo ">>> $(OUT_DIR)/freertos-$(INSTANCE).bin  ($$(stat -c%s $(OUT_DIR)/freertos-$(INSTANCE).bin) bytes)"
 
 freertos-clean:
-	rm -rf $(BUILD_DIR)/freertos $(OUT_DIR)/freertos.bin $(OUT_DIR)/freertos.elf
+	rm -rf $(BUILD_DIR)/freertos $(foreach i,$(INSTANCES),$(BUILD_DIR)/freertos-$(i))
+	rm -f $(OUT_DIR)/freertos.bin $(OUT_DIR)/freertos.elf \
+	      $(foreach i,$(INSTANCES),$(OUT_DIR)/freertos-$(i).bin $(OUT_DIR)/freertos-$(i).elf)
 
-# Like `freertos` but skips apply-patches and cmake reconfigure — use when
-# patches are already applied and you only changed C source files.
 freertos-compile: check-config
+	@set -e; for i in $(INSTANCES); do \
+	  $(MAKE) --no-print-directory CONFIG=$(CONFIG) DEBUG=$(DEBUG) INSTANCE=$$i freertos-instance-compile; \
+	done
+	@if [ "$(words $(INSTANCES))" -eq 1 ]; then \
+	  i="$(firstword $(INSTANCES))"; \
+	  cp $(OUT_DIR)/freertos-$$i.elf $(OUT_DIR)/freertos.elf; \
+	  cp $(OUT_DIR)/freertos-$$i.bin $(OUT_DIR)/freertos.bin; \
+	fi
+
+freertos-instance-compile: check-config
 	@command -v cmake >/dev/null 2>&1 \
 	  || { echo "ERROR: cmake not found (install cmake >= 3.15)"; exit 1; }
-	@[ -f "$(BUILD_DIR)/freertos/Makefile" ] \
-	  || { echo "ERROR: no cmake build dir found — run 'make freertos' first"; exit 1; }
-	@echo ">>> Recompiling FreeRTOS (no patch/cmake reconfigure)"
-	$(MAKE) -C $(BUILD_DIR)/freertos -j$(JOBS)
+	@[ -f "$(FRTOS_BUILD_DIR)/Makefile" ] \
+	  || { echo "ERROR: no CMake tree for instance $(INSTANCE) — run 'make freertos' first"; exit 1; }
+	@echo ">>> Recompiling FreeRTOS instance $(INSTANCE) (no patch/CMake reconfigure)"
+	$(MAKE) -C $(FRTOS_BUILD_DIR) -j$(JOBS)
 	@[ -f $(FRTOS_BIN) ] || { echo "ERROR: missing $(FRTOS_BIN) — check the sample project() name"; exit 1; }
 	mkdir -p $(OUT_DIR)
-	cp $(FRTOS_ELF) $(OUT_DIR)/freertos.elf
-	cp $(FRTOS_BIN) $(OUT_DIR)/freertos.bin
-	@echo ">>> $(OUT_DIR)/freertos.bin  ($$(stat -c%s $(OUT_DIR)/freertos.bin) bytes)"
+	cp $(FRTOS_ELF) $(OUT_DIR)/freertos-$(INSTANCE).elf
+	cp $(FRTOS_BIN) $(OUT_DIR)/freertos-$(INSTANCE).bin
+	@echo ">>> $(OUT_DIR)/freertos-$(INSTANCE).bin  ($$(stat -c%s $(OUT_DIR)/freertos-$(INSTANCE).bin) bytes)"
 
 # ----- Backend: unset -------------------------------------------------------
 # No fallback. Fail fast with a useful pointer instead of silently doing nothing.
@@ -825,17 +925,24 @@ $(BOOT_SCR): $(BOOT_CMD_SRC) | $(OUT_DIR)
 $(OUT_DIR):
 	@mkdir -p $@
 
-# SD image dependencies per flavor: baremetal = boot files only (bao embeds the
-# guests, ILC is an extra binary); linux_freertos = full stack + rootfs + boot.scr.
-# Both flavors source boot.scr (compiled from configs/<CONFIG>/boot.cmd).
+# SD image dependencies per flavor. Bao-only images do not need Linux/rootfs;
+# freertos_only guests are already embedded by the bao target.
 ifeq ($(AMP_FLAVOR),baremetal)
 SDCARD_DEPS := uboot bao ilc boot-scr
+else ifeq ($(AMP_FLAVOR),freertos_only)
+SDCARD_DEPS := uboot bao boot-scr
 else
 SDCARD_DEPS := uboot bao linux-loader freertos rootfs boot-scr
 endif
 
 sdcard: check-config $(SDCARD_DEPS)
 	@[ -f $(SD_LAYOUT) ] || { echo "ERROR: missing $(SD_LAYOUT)"; exit 1; }
+	@# Unset FPGA_RBF is allowed (loud warning after mksdcard.sh). A non-empty
+	@# path that is not a file is a typo: mksdcard.sh would only warn, so fail here.
+	@if [ -n "$(FPGA_RBF)" ] && [ ! -f "$(FPGA_RBF)" ]; then \
+	  echo "ERROR: FPGA_RBF is set but no such file: $(FPGA_RBF)"; \
+	  exit 1; \
+	fi
 	@echo ">>> Building SD image"
 	CONFIG=$(CONFIG) \
 	OUT_DIR=$(OUT_DIR) \
@@ -847,19 +954,21 @@ sdcard: check-config $(SDCARD_DEPS)
 	@# FPGA bitstream is optional, but its absence is easy to miss and silently
 	@# breaks any FPGA-dependent guest (e.g. FreeRTOS ILC at 0x20000000 aborts
 	@# when the HPS-FPGA bridge is left unconfigured). Make the warning the very
-	@# last, loud thing printed so it cannot be scrolled past unnoticed.
+	@# last, loud thing printed so it cannot be scrolled past unnoticed. The
+	@# rebuild hint interpolates CONFIG, so printf pads it to the banner width
+	@# rather than hard-coding trailing spaces that only suit one config name.
 	@if [ -z "$(FPGA_RBF)" ]; then \
 	  echo ""; \
 	  echo "  ############################################################################"; \
 	  echo "  ##                                                                        ##"; \
 	  echo "  ##   WARNING: SD image built WITHOUT an FPGA bitstream (fpga.rbf)         ##"; \
 	  echo "  ##                                                                        ##"; \
-	  echo "  ##   FPGA_RBF was not set, so the FAT partition has no fpga.rbf. At boot  ##"; \
-	  echo "  ##   'fpga load' + 'bridge enable' will FAIL and the HPS-FPGA bridge      ##"; \
-	  echo "  ##   stays down.                                                          ##"; \
+	  echo "  ##   FPGA_RBF was not set, so the FAT partition has no fpga.rbf. U-Boot   ##"; \
+	  echo "  ##   skips 'fpga load' and still boots Bao. FPGA-backed guests (ILC)      ##"; \
+	  echo "  ##   will not work until you rebuild with a bitstream.                    ##"; \
 	  echo "  ##                                                                        ##"; \
 	  echo "  ##   Rebuild with the bitstream if you need the FPGA:                     ##"; \
-	  echo "  ##     make CONFIG=$(CONFIG) FPGA_RBF=<path/to/core.rbf> sdcard            ##"; \
+	  printf "  ##   %-69s##\n" "  make CONFIG=$(CONFIG) FPGA_RBF=<path/to/core.rbf> sdcard"; \
 	  echo "  ##                                                                        ##"; \
 	  echo "  ############################################################################"; \
 	  echo ""; \
@@ -881,8 +990,22 @@ uboot-clean:
 	      $(OUT_DIR)/u-boot-spl-dtb.bin $(OUT_DIR)/u-boot-spl
 	$(MAKE) -C $(UBOOT_DIR) ARCH=arm CROSS_COMPILE=$(LINUX_CROSS) mrproper 2>/dev/null || true
 
+# `make clean` with no CONFIG= on the command line drops every config tree
+# under build/ (linux_freertos, freertos_quad, baremetal, …). Passing
+# CONFIG=<name> still removes only that one directory.
+ifeq ($(origin CONFIG),command line)
+CLEAN_DIRS := $(BUILD_DIR)
+else
+CLEAN_DIRS := $(wildcard $(ROOT_DIR)/build/*)
+endif
+
 clean:
-	rm -rf $(BUILD_DIR)
+	@if [ -n "$(strip $(CLEAN_DIRS))" ]; then \
+	  echo ">>> removing $(CLEAN_DIRS)"; \
+	  rm -rf $(CLEAN_DIRS); \
+	else \
+	  echo ">>> nothing to clean under build/"; \
+	fi
 	@if [ -d $(GUEST_DIR) ]; then \
 	  $(MAKE) -C $(GUEST_DIR) PLATFORM=$(GUEST_PLATFORM) BUILD_SUFFIX=vm1 NAME=baremetal-vm1 clean 2>/dev/null || true; \
 	  $(MAKE) -C $(GUEST_DIR) PLATFORM=$(GUEST_PLATFORM) BUILD_SUFFIX=vm2 NAME=baremetal-vm2 clean 2>/dev/null || true; \

@@ -1,0 +1,2 @@
+# BusyBox applets enabled on top of Buildroot's default package/busybox/busybox.config.
+CONFIG_TIMEOUT=y

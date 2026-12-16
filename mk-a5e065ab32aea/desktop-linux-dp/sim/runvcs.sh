@@ -52,10 +52,10 @@ fi
 # compiled by the IP script)
 #
 vlogan -sverilog $DESIGN_ROOT_DIR/src/debounce.sv
-vlogan -sverilog $DESIGN_ROOT_DIR/src/altera_vvp_reset_extend.sv
+vlogan -sverilog $DESIGN_ROOT_DIR/src/vvp_reset_extend.sv
 vlogan -sverilog $DESIGN_ROOT_DIR/src/clocks_and_resets.sv
-vlogan -sverilog $DESIGN_ROOT_DIR/ip/dp_clk_ctrl/intelclkctrl_*/synth/dp_clk_ctrl_intelclkctrl_*.v
-vlogan -sverilog $DESIGN_ROOT_DIR/ip/dp_clk_ctrl/synth/dp_clk_ctrl.v
+vlogan -sverilog $DESIGN_ROOT_DIR/src/ip/dp_clk_ctrl/intelclkctrl_*/sim/dp_clk_ctrl_intelclkctrl_*.v
+vlogan -sverilog $DESIGN_ROOT_DIR/src/ip/dp_clk_ctrl/sim/dp_clk_ctrl.v
 vlogan -sverilog $DESIGN_ROOT_DIR/desktop_linux_dp.sv
 vlogan -sverilog $DESIGN_ROOT_DIR/sim/hps_h2f_pkg.sv
 vlogan -sverilog $DESIGN_ROOT_DIR/sim/hps_h2f_lw_pkg.sv

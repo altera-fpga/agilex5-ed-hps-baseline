@@ -89,7 +89,7 @@ Prefer **root-level** `make <platform>-<design>-<stage>` targets from the reposi
 
 ## Environment setup
 
-- Quartus Prime Pro **26.3**, Python **3.11.5**, Linux (SLES 15 SP4 tested).
+- Quartus Prime Pro **26.3.1**, Python **3.11.5**, Linux (SLES 15 SP4 tested).
 - **Internal checkout (Altera dev hosts):** Quartus is provided through **ARC**, not a manual
   `PATH` export. Wrap Quartus-dependent commands (including
   `make -j style-check-readme-metadata` after README edits):
@@ -103,7 +103,7 @@ Prefer **root-level** `make <platform>-<design>-<stage>` targets from the reposi
 - **External / local Quartus install:** set `QUARTUS_ROOTDIR` and extend `PATH`:
 
 ```bash
-export QUARTUS_ROOTDIR=~/alteraFPGA_pro/26.3/quartus
+export QUARTUS_ROOTDIR=~/alteraFPGA_pro/26.3.1/quartus
 export PATH="$QUARTUS_ROOTDIR/bin:$QUARTUS_ROOTDIR/../qsys/bin:$QUARTUS_ROOTDIR/../niosv/bin:$QUARTUS_ROOTDIR/sopc_builder/bin:$QUARTUS_ROOTDIR/../questa_fe/bin:$QUARTUS_ROOTDIR/../syscon/bin:$QUARTUS_ROOTDIR/../riscfree/RiscFree:$PATH"
 ```
 

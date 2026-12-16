@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+config ALTERA_SYSID
+	bool "Altera System ID soft IP"
+	default n
+	help
+	  Driver for the Platform Designer System ID core. Exposes the unique
+	  32-bit id and design generation buildtime. Values are always read
+	  from MMIO (no cache) so FPGA reconfiguration / hotplug is supported
+	  when the fabric bridge is enabled.
+
+	  Compatible: "altr,sysid-1.0".
+
+if ALTERA_SYSID
+
+config ALTERA_SYSID_SHELL
+	bool "System ID shell commands"
+	default y
+	depends on SHELL
+	help
+	  Enable "sysid id" and "sysid buildtime" shell commands.
+
+endif # ALTERA_SYSID

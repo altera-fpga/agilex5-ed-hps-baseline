@@ -7,32 +7,53 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BUILD_DIR="$SCRIPT_DIR/build"
 
-# Pick a default toolchain location: a repo-local vendored toolchain if present,
-# otherwise the internal Linaro install. Either can be overridden by exporting
-# TOOLCHAIN_BIN before running this script.
-DEFAULT_TOOLCHAIN_BIN=""
-if [ -d "$SCRIPT_DIR/gcc-arm/bin" ]; then
-    DEFAULT_TOOLCHAIN_BIN="$SCRIPT_DIR/gcc-arm/bin"
-elif [ -d "/p/psg/ctools/arm_gnu/linaro/aarch64/14.3/1/bin" ]; then
-    DEFAULT_TOOLCHAIN_BIN="/p/psg/ctools/arm_gnu/linaro/aarch64/14.3/1/bin"
-fi
-TOOLCHAIN_BIN="${TOOLCHAIN_BIN:-$DEFAULT_TOOLCHAIN_BIN}"
+# Tools not found on the host are downloaded from their open-source releases
+# into this directory on first use: Arm GNU Toolchain (gcc-arm/) and CMake
+# (cmake-linux/). Set TOOLCHAIN_BIN to use a specific AArch64 GCC instead.
+CROSS_COMPILE_VERSION_NUM=14.3.rel1
+CROSS_COMPILE_URL=https://developer.arm.com/-/media/Files/downloads/gnu/$CROSS_COMPILE_VERSION_NUM/binrel/arm-gnu-toolchain-$CROSS_COMPILE_VERSION_NUM-x86_64-aarch64-none-linux-gnu.tar.xz
+CMAKE_MIN_VERSION=3.14
+CMAKE_VERSION_NUM=3.28.6
+CMAKE_URL=https://github.com/Kitware/CMake/releases/download/v$CMAKE_VERSION_NUM/cmake-$CMAKE_VERSION_NUM-linux-x86_64.tar.gz
 
 ###############################################################################
 # Build Process
 ###############################################################################
 
-# Add toolchain to PATH if not already available. Accept either the
-# aarch64-none-linux-gnu or aarch64-none-elf GCC, matching the compiler the
-# CMakeLists picks up.
-if ! command -v aarch64-none-linux-gnu-gcc &>/dev/null && ! command -v aarch64-none-elf-gcc &>/dev/null; then
-    if [ -n "$TOOLCHAIN_BIN" ] && [ -d "$TOOLCHAIN_BIN" ]; then
-        export PATH="$TOOLCHAIN_BIN:$PATH"
-    else
-        echo "ERROR: AArch64 GCC toolchain not found (aarch64-none-linux-gnu-gcc or aarch64-none-elf-gcc) and TOOLCHAIN_BIN is not set."
-        echo "       Please install an AArch64 cross toolchain and/or export TOOLCHAIN_BIN=/path/to/<toolchain>/bin."
+# Download a release tarball and unpack it as $SCRIPT_DIR/<dest>.
+fetch_tool() {
+    local url="$1" dest="$SCRIPT_DIR/$2"
+    local tarball="$SCRIPT_DIR/${url##*/}"
+    local top="${url##*/}"; top="$SCRIPT_DIR/${top%.tar.*}"
+    if [ "$(uname -m)" != "x86_64" ]; then
+        echo "ERROR: no prebuilt $2 download for $(uname -m) hosts; install it and add it to PATH."
         exit 1
     fi
+    echo ">>> Downloading $url"
+    wget --tries=5 --waitretry=10 --retry-connrefused -O "$tarball" "$url"
+    rm -rf "$top" "$dest"
+    tar xf "$tarball" -C "$SCRIPT_DIR"
+    rm -f "$tarball"
+    mv "$top" "$dest"
+}
+
+if [ -n "${TOOLCHAIN_BIN:-}" ]; then
+    if [ ! -d "$TOOLCHAIN_BIN" ]; then
+        echo "ERROR: toolchain directory '$TOOLCHAIN_BIN' does not exist."
+        exit 1
+    fi
+    export PATH="$TOOLCHAIN_BIN:$PATH"
+fi
+if ! command -v aarch64-none-linux-gnu-gcc &>/dev/null && ! command -v aarch64-none-elf-gcc &>/dev/null; then
+    [ -x "$SCRIPT_DIR/gcc-arm/bin/aarch64-none-linux-gnu-gcc" ] || fetch_tool "$CROSS_COMPILE_URL" gcc-arm
+    export PATH="$SCRIPT_DIR/gcc-arm/bin:$PATH"
+fi
+
+_cmake_version="$(cmake --version 2>/dev/null | head -n1 | awk '{print $3}')"
+if [ -z "$_cmake_version" ] || \
+   [ "$(printf '%s\n' "$CMAKE_MIN_VERSION" "$_cmake_version" | sort -V | head -n1)" != "$CMAKE_MIN_VERSION" ]; then
+    [ -x "$SCRIPT_DIR/cmake-linux/bin/cmake" ] || fetch_tool "$CMAKE_URL" cmake-linux
+    export PATH="$SCRIPT_DIR/cmake-linux/bin:$PATH"
 fi
 
 echo "==========================================================================="

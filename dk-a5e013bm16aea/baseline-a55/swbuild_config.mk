@@ -8,4 +8,5 @@ yocto_linux_qspi \
 yocto_linux_xen_sd \
 ryo_optee_sd \
 amp_bao_linux_freertos \
-amp_bao_baremetal
+amp_bao_baremetal \
+amp_bao_freertos_quad
