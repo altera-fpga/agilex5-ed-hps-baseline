@@ -3,82 +3,82 @@
 
 module baseline_a55 (
     // Board PLL reference clock
-    input  wire         pll_refclk_100,
+    input  wire        pll_refclk_100,
     //
     // User switches and LEDs
-    output wire [  1:0] fpga_user_leds,
-    input  wire [1-1:0] fpga_user_push_buttons,
+    output wire [ 1:0] fpga_user_leds,
+    input  wire        fpga_user_push_buttons,
     //
     //HPS
     //
     // HPS EMIF
-    output wire         emif_hps_emif_mem_0_mem_ck_t,
-    output wire         emif_hps_emif_mem_0_mem_ck_c,
-    output wire         emif_hps_emif_mem_0_mem_cke,
-    output wire         emif_hps_emif_mem_0_mem_reset_n,
-    input  wire         emif_hps_emif_oct_0_oct_rzqin,
-    input  wire         emif_hps_emif_ref_clk_0_clk,
-    inout  wire [  3:0] emif_hps_emif_mem_0_mem_dqs_t,
-    inout  wire [  3:0] emif_hps_emif_mem_0_mem_dqs_c,
-    inout  wire [ 31:0] emif_hps_emif_mem_0_mem_dq,
-    output wire         emif_hps_emif_mem_0_mem_cs,
-    output wire [  5:0] emif_hps_emif_mem_0_mem_ca,
-    inout  wire [  3:0] emif_hps_emif_mem_0_mem_dmi,
+    output wire        emif_hps_emif_mem_0_mem_ck_t,
+    output wire        emif_hps_emif_mem_0_mem_ck_c,
+    output wire        emif_hps_emif_mem_0_mem_cke,
+    output wire        emif_hps_emif_mem_0_mem_reset_n,
+    input  wire        emif_hps_emif_oct_0_oct_rzqin,
+    input  wire        emif_hps_emif_ref_clk_0_clk,
+    inout  wire [ 3:0] emif_hps_emif_mem_0_mem_dqs_t,
+    inout  wire [ 3:0] emif_hps_emif_mem_0_mem_dqs_c,
+    inout  wire [31:0] emif_hps_emif_mem_0_mem_dq,
+    output wire        emif_hps_emif_mem_0_mem_cs,
+    output wire [ 5:0] emif_hps_emif_mem_0_mem_ca,
+    inout  wire [ 3:0] emif_hps_emif_mem_0_mem_dmi,
     //
     // HPS IO48 Peripherals
-    inout  wire         hps_usb1_DATA0,
-    inout  wire         hps_usb1_DATA1,
-    inout  wire         hps_usb1_DATA2,
-    inout  wire         hps_usb1_DATA3,
-    inout  wire         hps_usb1_DATA4,
-    inout  wire         hps_usb1_DATA5,
-    inout  wire         hps_usb1_DATA6,
-    inout  wire         hps_usb1_DATA7,
-    input  wire         hps_usb1_CLK,
-    output wire         hps_usb1_STP,
-    input  wire         hps_usb1_DIR,
-    input  wire         hps_usb1_NXT,
-    input  wire         hps_jtag_tck,
-    input  wire         hps_jtag_tms,
-    output wire         hps_jtag_tdo,
-    input  wire         hps_jtag_tdi,
-    output wire         hps_sdmmc_CCLK,
-    inout  wire         hps_sdmmc_CMD,
-    inout  wire         hps_sdmmc_D0,
-    inout  wire         hps_sdmmc_D1,
-    inout  wire         hps_sdmmc_D2,
-    inout  wire         hps_sdmmc_D3,
-    output wire         hps_emac2_TX_CLK,
-    input  wire         hps_emac2_RX_CLK,
-    output wire         hps_emac2_TX_CTL,
-    input  wire         hps_emac2_RX_CTL,
-    output wire         hps_emac2_TXD0,
-    output wire         hps_emac2_TXD1,
-    input  wire         hps_emac2_RXD0,
-    input  wire         hps_emac2_RXD1,
-    output wire         hps_emac2_TXD2,
-    output wire         hps_emac2_TXD3,
-    input  wire         hps_emac2_RXD2,
-    input  wire         hps_emac2_RXD3,
-    inout  wire         hps_emac2_MDIO,
-    output wire         hps_emac2_MDC,
-    input  wire         hps_uart0_RX,
-    output wire         hps_uart0_TX,
-    inout  wire         hps_i2c0_SDA,
-    inout  wire         hps_i2c0_SCL,
-    inout  wire         hps_i3c1_SDA,
-    inout  wire         hps_i3c1_SCL,
-    inout  wire         hps_gpio0_io0,
-    inout  wire         hps_gpio0_io1,
-    inout  wire         hps_gpio0_io11,
-    inout  wire         hps_gpio1_io3,
-    inout  wire         hps_gpio1_io4,
+    inout  wire        hps_usb1_DATA0,
+    inout  wire        hps_usb1_DATA1,
+    inout  wire        hps_usb1_DATA2,
+    inout  wire        hps_usb1_DATA3,
+    inout  wire        hps_usb1_DATA4,
+    inout  wire        hps_usb1_DATA5,
+    inout  wire        hps_usb1_DATA6,
+    inout  wire        hps_usb1_DATA7,
+    input  wire        hps_usb1_CLK,
+    output wire        hps_usb1_STP,
+    input  wire        hps_usb1_DIR,
+    input  wire        hps_usb1_NXT,
+    input  wire        hps_jtag_tck,
+    input  wire        hps_jtag_tms,
+    output wire        hps_jtag_tdo,
+    input  wire        hps_jtag_tdi,
+    output wire        hps_sdmmc_CCLK,
+    inout  wire        hps_sdmmc_CMD,
+    inout  wire        hps_sdmmc_D0,
+    inout  wire        hps_sdmmc_D1,
+    inout  wire        hps_sdmmc_D2,
+    inout  wire        hps_sdmmc_D3,
+    output wire        hps_emac2_TX_CLK,
+    input  wire        hps_emac2_RX_CLK,
+    output wire        hps_emac2_TX_CTL,
+    input  wire        hps_emac2_RX_CTL,
+    output wire        hps_emac2_TXD0,
+    output wire        hps_emac2_TXD1,
+    input  wire        hps_emac2_RXD0,
+    input  wire        hps_emac2_RXD1,
+    output wire        hps_emac2_TXD2,
+    output wire        hps_emac2_TXD3,
+    input  wire        hps_emac2_RXD2,
+    input  wire        hps_emac2_RXD3,
+    inout  wire        hps_emac2_MDIO,
+    output wire        hps_emac2_MDC,
+    input  wire        hps_uart0_RX,
+    output wire        hps_uart0_TX,
+    inout  wire        hps_i2c0_SDA,
+    inout  wire        hps_i2c0_SCL,
+    inout  wire        hps_i3c1_SDA,
+    inout  wire        hps_i3c1_SCL,
+    inout  wire        hps_gpio0_io0,
+    inout  wire        hps_gpio0_io1,
+    inout  wire        hps_gpio0_io11,
+    inout  wire        hps_gpio1_io3,
+    inout  wire        hps_gpio1_io4,
     //
     // HPS External Oscillator
-    input  wire         hps_osc_clk,
+    input  wire        hps_osc_clk,
     //
     // External FPGA reset
-    input  wire         fpga_reset_n
+    input  wire        fpga_reset_n
 );
     // Constants
     localparam LED_PIO_WIDTH = 32;
@@ -106,7 +106,7 @@ module baseline_a55 (
     wire [BUTTONS_PIO_WIDTH-1:0] fpga_debounced_buttons;
     wire [BUTTONS_PIO_WIDTH-1:0] fpga_push_buttons;
     assign fpga_push_buttons = {
-        {BUTTONS_PIO_WIDTH - $size(fpga_user_push_buttons) {1'b0}}, fpga_user_push_buttons
+        {(BUTTONS_PIO_WIDTH - $bits(fpga_user_push_buttons)) {1'b0}}, fpga_user_push_buttons
     };
 
     debounce #(
@@ -140,7 +140,7 @@ module baseline_a55 (
 
     // Drive the PIN LEDs to be the HPS PIO outputs
     // in addition to the heartbeat LED
-    assign fpga_user_leds = {heartbeat_led, fpga_leds[1-1:0]};
+    assign fpga_user_leds = {heartbeat_led, fpga_leds[0]};
 
     // Tie off all fabric to HPS interrupts
     wire [30:0] fpga2hps_interrupts;

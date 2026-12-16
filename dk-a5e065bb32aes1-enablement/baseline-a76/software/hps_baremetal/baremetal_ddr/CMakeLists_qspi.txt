@@ -1,0 +1,180 @@
+cmake_minimum_required(VERSION 3.14...3.28)
+
+# ---------------------------------------------------------------------------
+# HPS Baremetal Hello World - QSPI boot example (DDR)
+#
+# With build.sh, produces baremetal.elf and a bootable QSPI JIC:
+#   ATF BL2 (FSBL, embedded in the SOF) -> BL31 (in fip.bin) -> application.
+# For SD boot see CMakeLists_sd.txt; build.sh stages the selected file as
+# CMakeLists.txt via BOOT_SOURCE_TYPE.
+# ---------------------------------------------------------------------------
+
+# main.c lives in the example source tree; build.sh stages this file into the
+# build dir and passes -DEXAMPLE_ROOT. Default to this dir for a direct configure.
+if(NOT DEFINED EXAMPLE_ROOT)
+    set(EXAMPLE_ROOT "${CMAKE_CURRENT_LIST_DIR}")
+endif()
+
+# Baremetal config
+set(PLAT            "agilex5" CACHE STRING "Target platform")
+set(BUILD_MODE      "DDR"     CACHE STRING "Memory layout: OCRAM or DDR")
+
+# Fetch the baremetal repo
+include(FetchContent)
+FetchContent_Declare(
+    baremetal
+    GIT_REPOSITORY https://github.com/altera-fpga/baremetal-drivers.git
+    GIT_TAG        dc5aa8847399679bec01676ee1c63c0b870ddd9c
+)
+FetchContent_MakeAvailable(baremetal)
+FetchContent_GetProperties(baremetal)
+
+# Add project
+project(hps_baremetal C ASM)
+
+add_executable(${PROJECT_NAME}.elf)
+
+# Build flags
+target_compile_options(${PROJECT_NAME}.elf PRIVATE
+    # Keep printf("...\n") from becoming puts() (no puts in -nostdlib build).
+    -fno-builtin-printf
+)
+
+# Generate .bin/.hex/.dump via the baremetal repo helper
+bm_generate_artifacts(${PROJECT_NAME}.elf)
+
+# Link baremetal. Mirror the km-hps ELF's own library set; --start-group/
+# --end-group resolves the cross-archive references between them. bm_app carries
+# the freestanding lib/ (string/printf/parse/time), i.e. memcpy, memset, cstrcmp,
+# lib_vprintf, parse_hex/parse_dec and clock_ticks/ticks_to_* used by bm_api.
+target_link_libraries(${PROJECT_NAME}.elf PRIVATE
+    -Wl,--start-group
+    bm_app
+    platform
+    bm_api
+    -Wl,--end-group
+)
+
+# Sources
+target_sources(${PROJECT_NAME}.elf PRIVATE
+    "${EXAMPLE_ROOT}/main.c"
+    "${baremetal_SOURCE_DIR}/src/crt0.c"
+    "${baremetal_SOURCE_DIR}/src/startup.S"
+    "${baremetal_SOURCE_DIR}/src/vectors.S"
+    "${baremetal_SOURCE_DIR}/examples/hello/hello_selftest.c"
+)
+
+# hello_selftest.c pulls in examples/example_register.h and api/console/
+# console_api.h -> lib_parse.h. km-hps sets include/ and lib/ globally for its
+# own targets, but those don't propagate to this downstream target, so add them
+# here alongside examples/ (api/ and platform/ come via the linked libraries).
+target_include_directories(${PROJECT_NAME}.elf PRIVATE
+    "${baremetal_SOURCE_DIR}/examples"
+    "${baremetal_SOURCE_DIR}/lib"
+)
+
+# Link options. LD_SCRIPT is resolved from BUILD_MODE by the baremetal library.
+target_link_options(${PROJECT_NAME}.elf PRIVATE
+    -T "${LD_SCRIPT}"
+    -nostdlib
+    -no-pie
+    -Wl,-L${baremetal_SOURCE_DIR}
+    -Wl,-Map=${CMAKE_BINARY_DIR}/${PROJECT_NAME}.map
+)
+
+# ---------------------------------------------------------------------------
+# Boot image (QSPI JIC)
+# ATF machinery lives in the baremetal repo (cmake/bm_boot.cmake); here we wire
+# bl2/bl31 + fiptool into fip.bin, and build.sh runs quartus_pfg for the JIC.
+# ---------------------------------------------------------------------------
+include("${baremetal_SOURCE_DIR}/cmake/bm_boot.cmake")
+
+# Some baremetal releases only build SD ATF in bm_boot.cmake. Build the QSPI
+# variant here when the pinned baremetal does not provide it.
+if(NOT TARGET atf-bl2-bl31-qspi)
+    include(ProcessorCount)
+    ProcessorCount(_ATF_QSPI_NPROC)
+    if(_ATF_QSPI_NPROC EQUAL 0)
+        set(_ATF_QSPI_NPROC 1)
+    endif()
+    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+        set(_ATF_QSPI_DEBUG 1)
+        set(_ATF_QSPI_SUBDIR "debug")
+    else()
+        set(_ATF_QSPI_DEBUG 0)
+        set(_ATF_QSPI_SUBDIR "release")
+    endif()
+
+    # ATF writes into its source tree, so the QSPI build uses its own copy.
+    set(_ATF_QSPI_COPY      "${CMAKE_BINARY_DIR}/atf_copy_qspi")
+    set(_ATF_QSPI_BUILD_DIR "${_ATF_QSPI_COPY}/build/${BM_ATF_PLAT}/${_ATF_QSPI_SUBDIR}")
+    set(QSPI_ARTIFACTS_DIR  "${CMAKE_BINARY_DIR}/qspi_atf_binaries")
+
+    add_custom_command(
+        OUTPUT  "${_ATF_QSPI_COPY}/.bm_atf_copied"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${_ATF_QSPI_COPY}"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${BM_ATF_SOURCE_DIR}" "${_ATF_QSPI_COPY}"
+        COMMAND ${CMAKE_COMMAND} -E touch "${_ATF_QSPI_COPY}/.bm_atf_copied"
+        COMMENT "Copying ATF source into QSPI build tree"
+    )
+    add_custom_target(atf-copy-qspi DEPENDS "${_ATF_QSPI_COPY}/.bm_atf_copied")
+
+    add_custom_target(atf-bl2-bl31-qspi
+        COMMAND make -C "${_ATF_QSPI_COPY}" CROSS_COMPILE=${BM_CROSS_PREFIX} PLAT=${BM_ATF_PLAT} clean
+        COMMAND make -C "${_ATF_QSPI_COPY}" CROSS_COMPILE=${BM_CROSS_PREFIX} PLAT=${BM_ATF_PLAT}
+                SPD=none SOCFPGA_BOOT_SOURCE_QSPI=1 PRELOADED_BL33_BASE=${BM_BL33_BASE}
+                LOG_LEVEL=${BM_ATF_LOG_LEVEL} DEBUG=${_ATF_QSPI_DEBUG} ${_BM_ATF_BUILD_STRING_ARG}
+                bl2 bl31 -j${_ATF_QSPI_NPROC}
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${QSPI_ARTIFACTS_DIR}"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_ATF_QSPI_BUILD_DIR}/bl2.bin"  "${QSPI_ARTIFACTS_DIR}/bl2.bin"
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_ATF_QSPI_BUILD_DIR}/bl31.bin" "${QSPI_ARTIFACTS_DIR}/bl31.bin"
+        BYPRODUCTS "${QSPI_ARTIFACTS_DIR}/bl2.bin" "${QSPI_ARTIFACTS_DIR}/bl31.bin"
+        DEPENDS atf-copy-qspi
+        VERBATIM
+    )
+endif()
+
+set(FPGA_BINARIES_DIR "${CMAKE_BINARY_DIR}/fpga_binaries")
+
+# Copy ATF QSPI bl2.bin/bl31.bin into fpga_binaries. Kept as two single-output
+# commands so parallel (-j) consumers don't collide on a shared copy step.
+add_custom_command(
+    OUTPUT "${FPGA_BINARIES_DIR}/bl2.bin"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${FPGA_BINARIES_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${QSPI_ARTIFACTS_DIR}/bl2.bin"  "${FPGA_BINARIES_DIR}/bl2.bin"
+    DEPENDS atf-bl2-bl31-qspi
+    COMMENT "Copying ATF bl2.bin to fpga_binaries"
+)
+add_custom_command(
+    OUTPUT "${FPGA_BINARIES_DIR}/bl31.bin"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${FPGA_BINARIES_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${QSPI_ARTIFACTS_DIR}/bl31.bin" "${FPGA_BINARIES_DIR}/bl31.bin"
+    DEPENDS atf-bl2-bl31-qspi
+    COMMENT "Copying ATF bl31.bin to fpga_binaries"
+)
+
+# Convert bl2.bin -> bl2.hex (embedded into the FPGA SOF as the FSBL).
+add_custom_command(
+    OUTPUT "${FPGA_BINARIES_DIR}/bl2.hex"
+    COMMAND ${CMAKE_OBJCOPY}
+            -I binary -O ihex --change-addresses 0x0
+            "${FPGA_BINARIES_DIR}/bl2.bin"
+            "${FPGA_BINARIES_DIR}/bl2.hex"
+    DEPENDS "${FPGA_BINARIES_DIR}/bl2.bin"
+    COMMENT "Generating bl2.hex"
+)
+add_custom_target(generate-bl2-hex ALL DEPENDS "${FPGA_BINARIES_DIR}/bl2.hex")
+
+# Package BL31 + the application .bin into a Firmware Image Package (fip.bin).
+add_custom_command(
+    OUTPUT "${FPGA_BINARIES_DIR}/fip.bin"
+    COMMAND "${CMAKE_BINARY_DIR}/fiptool" create
+            --soc-fw "${FPGA_BINARIES_DIR}/bl31.bin"
+            --nt-fw  "${CMAKE_BINARY_DIR}/${PROJECT_NAME}.bin"
+            "${FPGA_BINARIES_DIR}/fip.bin"
+    DEPENDS "${FPGA_BINARIES_DIR}/bl31.bin" atf-fiptool ${PROJECT_NAME}.elf
+    COMMENT "Generating fip.bin"
+)
+add_custom_target(generate-fip ALL DEPENDS "${FPGA_BINARIES_DIR}/fip.bin")

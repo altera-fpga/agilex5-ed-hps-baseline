@@ -14,13 +14,13 @@ Altera and sold by Altera or its authorized distributors.-->
   <ipxact:vendor>Altera Corporation</ipxact:vendor>
   <ipxact:library>shell_subsys</ipxact:library>
   <ipxact:name>shell_subsys</ipxact:name>
-  <ipxact:version>26.3</ipxact:version>
+  <ipxact:version>26.3.1</ipxact:version>
   <ipxact:componentInstances></ipxact:componentInstances>
   <ipxact:vendorExtensions>
     <altera:catalog_card_info>
       <altera:name>$${FILENAME}</altera:name>
       <altera:displayName>$${FILENAME}</altera:displayName>
-      <altera:version>26.3.0</altera:version>
+      <altera:version>26.3.1</altera:version>
       <altera:description></altera:description>
       <altera:tags></altera:tags>
       <altera:categories>Systems</altera:categories>
@@ -173,7 +173,7 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;suppliedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;INTERRUPTS_USED&lt;/key&gt;
-                        &lt;value&gt;1&lt;/value&gt;
+                        &lt;value&gt;3&lt;/value&gt;
                     &lt;/entry&gt;
                 &lt;/suppliedSystemInfos&gt;
                 &lt;consumedSystemInfos/&gt;
@@ -288,7 +288,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
-                        &lt;value&gt;24&lt;/value&gt;
+                        &lt;value&gt;29&lt;/value&gt;
                     &lt;/entry&gt;
                 &lt;/suppliedSystemInfos&gt;
                 &lt;consumedSystemInfos/&gt;
@@ -316,9 +316,9 @@ Altera and sold by Altera or its authorized distributors.-->
             &lt;/value&gt;
         &lt;/entry&gt;
         &lt;entry&gt;
-            &lt;key&gt;system_clock&lt;/key&gt;
+            &lt;key&gt;system_clk&lt;/key&gt;
             &lt;value&gt;
-                &lt;connectionPointName&gt;system_clock&lt;/connectionPointName&gt;
+                &lt;connectionPointName&gt;system_clk&lt;/connectionPointName&gt;
                 &lt;suppliedSystemInfos/&gt;
                 &lt;consumedSystemInfos&gt;
                     &lt;entry&gt;
@@ -4431,8 +4431,9 @@ Altera and sold by Altera or its authorized distributors.-->
     &lt;/boundary&gt;
     &lt;originalModuleInfo&gt;
         &lt;className&gt;hps_subsys&lt;/className&gt;
-        &lt;version&gt;26.3.0&lt;/version&gt;
+        &lt;version&gt;26.3.1&lt;/version&gt;
         &lt;displayName&gt;hps_subsys&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -4725,7 +4726,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;consumedSystemInfos&gt;
                         &lt;entry&gt;
                             &lt;key&gt;INTERRUPTS_USED&lt;/key&gt;
-                            &lt;value&gt;1&lt;/value&gt;
+                            &lt;value&gt;3&lt;/value&gt;
                         &lt;/entry&gt;
                     &lt;/consumedSystemInfos&gt;
                 &lt;/value&gt;
@@ -5112,7 +5113,7 @@ Altera and sold by Altera or its authorized distributors.-->
       <altera:interface_mapping altera:name="lwhps2fpga_rst" altera:internal="u_hps_subsys.lwhps2fpga_rst" altera:type="reset" altera:dir="end"></altera:interface_mapping>
       <altera:interface_mapping altera:name="o_pma_cu_clk" altera:internal="u_gts_reset_sequencer.o_pma_cu_clk" altera:type="conduit" altera:dir="end"></altera:interface_mapping>
       <altera:interface_mapping altera:name="pll_refclk_100" altera:internal="u_clks_and_rsts.fpga_clk_100" altera:type="clock" altera:dir="end"></altera:interface_mapping>
-      <altera:interface_mapping altera:name="system_clock" altera:internal="u_clks_and_rsts.system_clock" altera:type="clock" altera:dir="start"></altera:interface_mapping>
+      <altera:interface_mapping altera:name="system_clk" altera:internal="u_clks_and_rsts.system_clock" altera:type="clock" altera:dir="start"></altera:interface_mapping>
       <altera:interface_mapping altera:name="system_reset_n" altera:internal="u_clks_and_rsts.system_reset_n" altera:type="reset" altera:dir="start"></altera:interface_mapping>
       <altera:interface_mapping altera:name="usb31_io" altera:internal="u_hps_subsys.usb31_io" altera:type="conduit" altera:dir="end"></altera:interface_mapping>
       <altera:interface_mapping altera:name="usb31_phy_pma_cpu_clk" altera:internal="u_hps_subsys.usb31_phy_pma_cpu_clk" altera:type="clock" altera:dir="end"></altera:interface_mapping>
@@ -5135,12 +5136,12 @@ Altera and sold by Altera or its authorized distributors.-->
         <ipxact:busInterfaces>
           <ipxact:busInterface>
             <ipxact:name>u_hps_subsys.hps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master></ipxact:master>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_hps_subsys.lwhps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master></ipxact:master>
           </ipxact:busInterface>
         </ipxact:busInterfaces>

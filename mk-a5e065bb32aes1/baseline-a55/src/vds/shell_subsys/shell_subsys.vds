@@ -14,13 +14,13 @@ Altera and sold by Altera or its authorized distributors.-->
   <ipxact:vendor>Altera Corporation</ipxact:vendor>
   <ipxact:library>shell_subsys</ipxact:library>
   <ipxact:name>shell_subsys</ipxact:name>
-  <ipxact:version>26.3</ipxact:version>
+  <ipxact:version>26.3.1</ipxact:version>
   <ipxact:componentInstances></ipxact:componentInstances>
   <ipxact:vendorExtensions>
     <altera:catalog_card_info>
       <altera:name>$${FILENAME}</altera:name>
       <altera:displayName>$${FILENAME}</altera:displayName>
-      <altera:version>26.3.0</altera:version>
+      <altera:version>26.3.1</altera:version>
       <altera:description></altera:description>
       <altera:tags></altera:tags>
       <altera:categories>Systems</altera:categories>
@@ -322,7 +322,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;ADDRESS_WIDTH&lt;/key&gt;
-                        &lt;value&gt;24&lt;/value&gt;
+                        &lt;value&gt;29&lt;/value&gt;
                     &lt;/entry&gt;
                 &lt;/suppliedSystemInfos&gt;
                 &lt;consumedSystemInfos/&gt;
@@ -5153,8 +5153,9 @@ Altera and sold by Altera or its authorized distributors.-->
     &lt;/boundary&gt;
     &lt;originalModuleInfo&gt;
         &lt;className&gt;hps_subsys&lt;/className&gt;
-        &lt;version&gt;26.3.0&lt;/version&gt;
+        &lt;version&gt;26.3.1&lt;/version&gt;
         &lt;displayName&gt;hps_subsys&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -5924,12 +5925,12 @@ Altera and sold by Altera or its authorized distributors.-->
         <ipxact:busInterfaces>
           <ipxact:busInterface>
             <ipxact:name>u_hps_subsys.hps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master></ipxact:master>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_hps_subsys.lwhps2fpga</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master></ipxact:master>
           </ipxact:busInterface>
         </ipxact:busInterfaces>

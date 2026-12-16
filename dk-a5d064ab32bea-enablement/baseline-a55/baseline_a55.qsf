@@ -26,7 +26,7 @@
 
 # Quartus version assignments
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 24.3.0
-set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.1 Pro Edition"
 
 
 # Device properties
@@ -54,8 +54,6 @@ set_global_assignment -name FLOW_DISABLE_ASSEMBLER ON
 set_global_assignment -name FLOW_ENABLE_INTERACTIVE_TIMING_ANALYZER OFF
 # Promote pins without location assignments to errors
 set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
-# workaround to regenerate HPS EMIF IP and prevent synthesis error
-set_global_assignment -name PROJECT_IP_REGENERATION_POLICY ALWAYS_REGENERATE_IP
 
 
 # Configuration Assignments
@@ -90,13 +88,13 @@ set_global_assignment -name NUMBER_OF_SLAVE_DEVICE 1
 # Clocks, resets, GPIO
 set_location_assignment PIN_K29 -to pll_refclk_156M25 -comment IOBANK_3B_T
 set_instance_assignment -name IO_STANDARD "1.2-V TRUE DIFFERENTIAL SIGNALING" -to pll_refclk_156M25 -entity baseline_a55
-set_instance_assignment -name INPUT_TERMINATION OFF -to pll_refclk_156M25
+set_instance_assignment -name INPUT_TERMINATION OFF -to pll_refclk_156M25 -entity baseline_a55
 set_location_assignment PIN_M29 -to "pll_refclk_156M25(n)" -comment IOBANK_3B_T
 set_instance_assignment -name IO_STANDARD "1.2-V TRUE DIFFERENTIAL SIGNALING" -to "pll_refclk_156M25(n)" -entity baseline_a55
-set_instance_assignment -name INPUT_TERMINATION OFF -to pll_refclk_156M25(n)
+set_instance_assignment -name INPUT_TERMINATION OFF -to "pll_refclk_156M25(n)" -entity baseline_a55
 set_location_assignment PIN_BF96 -to fpga_reset_n
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_reset_n -entity baseline_a55
-set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_reset_n
+set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_reset_n -entity baseline_a55
 set_location_assignment PIN_AA50 -to fpga_user_leds[0]
 set_instance_assignment -name IO_STANDARD "1.05-V" -to fpga_user_leds[0] -entity baseline_a55
 set_instance_assignment -name SLEW_RATE 0 -to fpga_user_leds[0] -entity baseline_a55
@@ -127,7 +125,7 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_switches[
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to fpga_user_switches[3] -entity baseline_a55
 set_location_assignment PIN_BU99 -to fpga_user_push_buttons[0]
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_buttons[0] -entity baseline_a55
-set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_user_push_buttons[0]
+set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_user_push_buttons[0] -entity baseline_a55
 set_location_assignment PIN_CA111 -to fpga_user_push_buttons[1]
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_buttons[1] -entity baseline_a55
 set_location_assignment PIN_BP96 -to fpga_user_push_buttons[2]
@@ -135,80 +133,80 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_butt
 set_location_assignment PIN_BM96 -to fpga_user_push_buttons[3]
 set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to fpga_user_push_buttons[3] -entity baseline_a55
 # HPS IO48 Peripherals
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_jtag_tdo
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tck
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tms
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tdi
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_TX_CLK
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TX_CTL
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RX_CLK
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RX_CTL
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD0
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD0
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD1
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD1
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD2
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD2
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD3
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD3
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_MDIO
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_MDC
-set_instance_assignment -name AUTO_OPEN_DRAIN_PINS ON -to hps_emac2_MDIO
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_MDIO
-set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_uart0_RX
-set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io0
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io0
-set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io1
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io1
-set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io11
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io11
-set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io3
-set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io4
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_STP
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_CLK
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DIR
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_NXT
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA0
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA0
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA1
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA1
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA2
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA2
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA3
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA3
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA4
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA4
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA5
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA5
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA6
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA6
-set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA7
-set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA7
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_jtag_tdo -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tck -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tms -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_jtag_tdi -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_TX_CLK -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TX_CTL -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RX_CLK -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RX_CTL -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD0 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD0 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD1 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD2 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD2 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_emac2_TXD3 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_RXD3 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_MDIO -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_emac2_MDC -entity baseline_a55
+set_instance_assignment -name AUTO_OPEN_DRAIN_PINS ON -to hps_emac2_MDIO -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_emac2_MDIO -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 4MA -to hps_uart0_TX -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_uart0_RX -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io0 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io0 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io1 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio0_io11 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_gpio0_io11 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io3 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 2MA -to hps_gpio1_io4 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_STP -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_CLK -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DIR -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_NXT -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA0 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA0 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA1 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA1 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA2 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA2 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA3 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA3 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA4 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA4 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA5 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA5 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA6 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA6 -entity baseline_a55
+set_instance_assignment -name CURRENT_STRENGTH_NEW 8MA -to hps_usb1_DATA7 -entity baseline_a55
+set_instance_assignment -name WEAK_PULL_UP_DN_SEL PULL_UP_20 -to hps_usb1_DATA7 -entity baseline_a55
 
 # HPS USB1 (3.1) IO interface
 set_location_assignment PIN_BK96 -to usb31_io_usb31_id
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_usb31_id
-set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_usb31_id
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_usb31_id -entity baseline_a55
+set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_usb31_id -entity baseline_a55
 set_location_assignment PIN_BY105 -to usb31_io_vbus_det
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_vbus_det
-set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_vbus_det
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_vbus_det -entity baseline_a55
+set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_vbus_det -entity baseline_a55
 set_location_assignment PIN_CB111 -to usb31_io_flt_bar
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_flt_bar
-set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_flt_bar
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_flt_bar -entity baseline_a55
+set_instance_assignment -name INPUT_TERMINATION OFF -to usb31_io_flt_bar -entity baseline_a55
 set_location_assignment PIN_BT96 -to usb31_io_usb_ctrl
-set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_usb_ctrl
-set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to usb31_io_usb_ctrl
+set_instance_assignment -name IO_STANDARD "3.3-V LVCMOS" -to usb31_io_usb_ctrl -entity baseline_a55
+set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to usb31_io_usb_ctrl -entity baseline_a55
 set_location_assignment PIN_AC89 -to usb31_phy_refclk_p
-set_instance_assignment -name IO_STANDARD "CURRENT MODE LOGIC (CML)" -to usb31_phy_refclk_p
+set_instance_assignment -name IO_STANDARD "CURRENT MODE LOGIC (CML)" -to usb31_phy_refclk_p -entity baseline_a55
 set_location_assignment PIN_U112 -to usb31_phy_rx_serial_p
-set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_rx_serial_p
+set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_rx_serial_p -entity baseline_a55
 set_location_assignment PIN_U110 -to usb31_phy_rx_serial_n
-set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_rx_serial_n
+set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_rx_serial_n -entity baseline_a55
 set_location_assignment PIN_R106 -to usb31_phy_tx_serial_p
-set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_tx_serial_p
+set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_tx_serial_p -entity baseline_a55
 set_location_assignment PIN_R103 -to usb31_phy_tx_serial_n
-set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_tx_serial_n
+set_instance_assignment -name IO_STANDARD "HIGH SPEED DIFFERENTIAL I/O" -to usb31_phy_tx_serial_n -entity baseline_a55
 # HPS EMIF
 set_location_assignment PIN_T69 -to emif_hps_emif_mem_0_mem_ck_t
 set_location_assignment PIN_V69 -to emif_hps_emif_mem_0_mem_ck_c
@@ -278,7 +276,7 @@ set_instance_assignment -name INPUT_TERMINATION OFF -to "emif_hps_emif_ref_clk_0
 
 # Variant IP source files
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/agilex_hps.ip -tag "vds::hps_subsys"
-set_global_assignment -name IP_FILE src/ip/emif_io96b_hps.ip
+set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/hps_subsys_emif_io96b_ecc_hps.ip -tag "vds::hps_subsys"
 set_global_assignment -name VDS_FILE src/vds/hps_subsys/hps_subsys.vds -tag "vds::hps_subsys"
 
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/system_clock.ip -tag "vds::fabric_subsys"
@@ -293,6 +291,8 @@ set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/ocm.ip -tag "vd
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/lwh2f_axi_bridge.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/lwh2f_mm_bridge.ip -tag "vds::fabric_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/f2sdram_adapter.ip -tag "vds::fabric_subsys"
+set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/fabric_subsys_u_interrupt_latency_counter.ip -tag "vds::fabric_subsys"
+set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/fabric_subsys_u_interval_timer.ip -tag "vds::fabric_subsys"
 set_global_assignment -name IP_FILE src/ip/sld_jtag_bridge_host.ip
 set_global_assignment -name IP_FILE src/ip/configuration_reset_release_to_debug_logic.ip
 set_global_assignment -name VDS_FILE src/vds/fabric_subsys/fabric_subsys.vds -tag "vds::fabric_subsys"
@@ -349,4 +349,4 @@ set_global_assignment -name DESIGN_ASSISTANT_WAIVER_FILE baseline_a55.dawf
 #set_instance_assignment -name PARTITION_COLOUR 4286438143 -to auto_fab_0 -entity baseline_a55
 #set_instance_assignment -name PARTITION_COLOUR 4294956150 -to u_baseline_top|u_fabric_subsys|auto_fab_1 -entity baseline_a55
 set_global_assignment -name BOARD default
-set_global_assignment -name INI_VARS "ASM_ENABLE_ADVANCED_DEVICES=ON;"
+

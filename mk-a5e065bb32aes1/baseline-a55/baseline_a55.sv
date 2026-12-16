@@ -6,9 +6,9 @@ module baseline_a55 (
     input  wire         pll_refclk_100,
     //
     // Switches and LEDs
-    output wire [1-1:0] fpga_user_leds,
+    output wire         fpga_user_leds,
     input  wire [2-1:0] fpga_user_switches,
-    input  wire [1-1:0] fpga_user_push_buttons,
+    input  wire         fpga_user_push_buttons,
     //
     //HPS
     //

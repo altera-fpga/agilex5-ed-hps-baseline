@@ -1,0 +1,250 @@
+diff --git a/bl31/aarch64/bl31_entrypoint.S b/bl31/aarch64/bl31_entrypoint.S
+index 387d206..449b2f9 100644
+--- a/bl31/aarch64/bl31_entrypoint.S
++++ b/bl31/aarch64/bl31_entrypoint.S
+@@ -88,8 +88,12 @@ func bl31_entrypoint
+ 	 * that any global data which was initialised by the primary CPU
+ 	 * is visible to secondary CPUs before they enable their data
+ 	 * caches and participate in coherency.
++	 * Skipped for A5E_HPS_OCRAM_BOOT: VA-based DC CVAC against OCRAM causes
++	 * SError from the OCRAM controller; data is non-cacheable so
++	 * no writeback is needed.
+ 	 * --------------------------------------------------------------------
+ 	 */
++#if !A5E_HPS_OCRAM_BOOT
+ 	adrp	x0, __DATA_START__
+ 	add	x0, x0, :lo12:__DATA_START__
+ 	adrp	x1, __DATA_END__
+@@ -110,6 +114,7 @@ func bl31_entrypoint
+ 	add	x1, x1, :lo12:__PER_CPU_END__
+ 	sub	x1, x1, x0
+ 	bl	clean_dcache_range
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ 
+ #if (PLATFORM_NODE_COUNT > 1)
+ 	/*
+diff --git a/include/arch/aarch64/el3_common_macros.S b/include/arch/aarch64/el3_common_macros.S
+index 9b4c854..abfc8a5 100644
+--- a/include/arch/aarch64/el3_common_macros.S
++++ b/include/arch/aarch64/el3_common_macros.S
+@@ -314,8 +314,12 @@ feat_sctlr2_not_supported\@:
+ 		 * RO sections including the GOT may be modified during
+                  * pie fixup. Therefore, to be on the safe side, invalidate
+ 		 * the entire image region if PIE is enabled.
++		 *
++		 * A5E_HPS_OCRAM_BOOT: skip VA-based cache maintenance - OCRAM does not
++		 * support DC IVAC/CIVAC operations (use set/way only).
+ 		 * -------------------------------------------------------------
+ 		 */
++#if !A5E_HPS_OCRAM_BOOT
+ #if ENABLE_PIE
+ #if SEPARATE_CODE_AND_RODATA
+ 		adrp	x0, __TEXT_START__
+@@ -348,6 +352,7 @@ feat_sctlr2_not_supported\@:
+ 		sub	x1, x1, x0
+ 		bl	inv_dcache_range
+ #endif
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ #endif
+ #if defined(IMAGE_BL31)
+ 		adrp	x0, __PER_CPU_START__
+diff --git a/include/lib/el3_runtime/cpu_data.h b/include/lib/el3_runtime/cpu_data.h
+index 3f9c2f9..3f8b25a 100644
+--- a/include/lib/el3_runtime/cpu_data.h
++++ b/include/lib/el3_runtime/cpu_data.h
+@@ -188,6 +188,15 @@ void cpu_data_init_cpu_ops(void);
+ #define get_cpu_data_by_index(_ix, _m)		PER_CPU_BY_INDEX(percpu_data, _ix)->_m
+ #define set_cpu_data_by_index(_ix, _m, _v)	PER_CPU_BY_INDEX(percpu_data, _ix)->_m = (_v)
+ /* ((cpu_data_t *)0)->_m is a dummy to get the sizeof the struct member _m */
++#if A5E_HPS_OCRAM_BOOT
++/*
++ * cpu_data structures live in OCRAM.  VA-based cache maintenance (DC
++ * CIVAC/IVAC) causes SError on OCRAM addresses; skip entirely.
++ */
++#define flush_cpu_data(_m)			do { } while (0)
++#define inv_cpu_data(_m)			do { } while (0)
++#define flush_cpu_data_by_index(_ix, _m)	do { } while (0)
++#else
+ #define flush_cpu_data(_m)	   flush_dcache_range((uintptr_t)	  \
+ 						&(PER_CPU_CUR(percpu_data)->_m), \
+ 						sizeof(((cpu_data_t *)0)->_m))
+@@ -198,6 +207,7 @@ void cpu_data_init_cpu_ops(void);
+ 				   flush_dcache_range((uintptr_t)	  \
+ 					 &(PER_CPU_BY_INDEX(percpu_data, _ix)->_m),  \
+ 						sizeof(((cpu_data_t *)0)->_m))
++#endif /* A5E_HPS_OCRAM_BOOT */
+ 
+ 
+ #endif /* __ASSEMBLER__ */
+diff --git a/lib/psci/aarch64/psci_helpers.S b/lib/psci/aarch64/psci_helpers.S
+index ce8adc2..559119b 100644
+--- a/lib/psci/aarch64/psci_helpers.S
++++ b/lib/psci/aarch64/psci_helpers.S
+@@ -48,7 +48,9 @@ func psci_do_pwrdown_cache_maintenance
+ 	mov	x1, sp
+ 	sub	x1, x0, x1
+ 	mov	x0, sp
++#if !A5E_HPS_OCRAM_BOOT
+ 	bl	flush_dcache_range
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ 
+ 	/* ---------------------------------------------
+ 	 * Calculate and store the size of the unused
+@@ -58,7 +60,9 @@ func psci_do_pwrdown_cache_maintenance
+ 	 */
+ 	sub	x0, x19, #PLATFORM_STACK_SIZE
+ 	sub	x1, sp, x0
++#if !A5E_HPS_OCRAM_BOOT
+ 	bl	inv_dcache_range
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ 
+ 	ldp	x19, x20, [sp], #16
+ 	ldp	x29, x30, [sp], #16
+@@ -94,7 +98,9 @@ func psci_do_pwrup_cache_maintenance
+ 	mov	x1, sp
+ 	sub	x1, x0, x1
+ 	mov	x0, sp
++#if !A5E_HPS_OCRAM_BOOT
+ 	bl	inv_dcache_range
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ 
+ 	/* ---------------------------------------------
+ 	 * Enable the data cache.
+diff --git a/plat/intel/soc/agilex5/bl2_plat_setup.c b/plat/intel/soc/agilex5/bl2_plat_setup.c
+index d8272ad..7d35fc5 100644
+--- a/plat/intel/soc/agilex5/bl2_plat_setup.c
++++ b/plat/intel/soc/agilex5/bl2_plat_setup.c
+@@ -48,13 +48,17 @@
+ 
+ 
+ /* Declare mmc_info */
++#if !A5E_HPS_OCRAM_BOOT
+ static struct mmc_device_info mmc_info;
++#endif
+ 
+ /* Declare cadence idmac descriptor */
+ extern struct cdns_idmac_desc cdns_desc[CONFIG_CDNS_DESC_COUNT] __aligned(8);
+ 
+ /* The SDMMC buffer is a non-secure DMA target, keep it out of secure memory. */
+-#if ARM_LINUX_KERNEL_AS_BL33
++#if A5E_HPS_OCRAM_BOOT
++/* OCRAM boot skips SDMMC/FIP loading, so the SDMMC buffer is never used. */
++#elif ARM_LINUX_KERNEL_AS_BL33
+ CASSERT((PLAT_MMC_DATA_BASE >= (DRAM_BASE + PLAT_DDR_SECURE_SIZE)) &&
+ 	(PLAT_MMC_DATA_BASE + SOCFPGA_MMC_BLOCK_SIZE - DRAM_BASE <= DRAM_SIZE),
+ 	assert_mmc_buffer_in_safe_region);
+@@ -155,6 +159,7 @@ void bl2_early_platform_setup2(u_register_t x0 __unused,
+ 
+ 	socfpga_emac_init();
+ 
++#if !A5E_HPS_OCRAM_BOOT
+ 	/* DDR and IOSSM driver init */
+ 	if ((agilex5_ddr_init(&reverse_handoff_ptr)) != 0) {
+ 		ERROR("SOCFPGA: Failed to initialize the ddr.\n");
+@@ -170,6 +175,7 @@ void bl2_early_platform_setup2(u_register_t x0 __unused,
+ 	if (combo_phy_init(&reverse_handoff_ptr) != 0) {
+ 		ERROR("SOCFPGA: Combo Phy initialization failed\n");
+ 	}
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ 
+ 	/* Enable FPGA bridges as required */
+ 	if (!intel_mailbox_is_fpga_not_ready()) {
+@@ -190,6 +196,7 @@ void bl2_early_platform_setup2(u_register_t x0 __unused,
+ 
+ void bl2_plat_arch_setup(void)
+ {
++#if !A5E_HPS_OCRAM_BOOT
+ 	unsigned long offset = 0;
+ 
+ 	struct cdns_sdmmc_params params = EMMC_INIT_PARAMS((uintptr_t) &cdns_desc,
+@@ -233,6 +240,9 @@ void bl2_plat_arch_setup(void)
+ 		panic();
+ 		break;
+ 	}
++#else
++	NOTICE("SOCFPGA: OCRAM boot - skipping storage/FIP setup\n");
++#endif /* !A5E_HPS_OCRAM_BOOT */
+ }
+ 
+ uint32_t get_spsr_for_bl33_entry(void)
+diff --git a/plat/intel/soc/agilex5/include/socfpga_plat_def.h b/plat/intel/soc/agilex5/include/socfpga_plat_def.h
+index 70b02d0..02a7a12 100644
+--- a/plat/intel/soc/agilex5/include/socfpga_plat_def.h
++++ b/plat/intel/soc/agilex5/include/socfpga_plat_def.h
+@@ -145,10 +145,19 @@
+ #define GIC_SIZE						(0x00100000)
+ 
+ #define BL2_BASE						(0x00000000)
++#if A5E_HPS_OCRAM_BOOT
++#define BL2_LIMIT						(0x00010000)
++#else
+ #define BL2_LIMIT						(0x0007E000)
++#endif
+ 
++#if A5E_HPS_OCRAM_BOOT
++#define BL31_BASE						(0x00010000)
++#define BL31_LIMIT						(0x00030000)
++#else
+ #define BL31_BASE						(0x80000000)
+ #define BL31_LIMIT						(0x82000000)
++#endif
+ /*******************************************************************************
+  * UART related constants
+  ******************************************************************************/
+diff --git a/plat/intel/soc/agilex5/platform.mk b/plat/intel/soc/agilex5/platform.mk
+index daf33f5..c6a5997 100644
+--- a/plat/intel/soc/agilex5/platform.mk
++++ b/plat/intel/soc/agilex5/platform.mk
+@@ -163,6 +163,12 @@ PROGRAMMABLE_RESET_ADDRESS	:= 0
+ RESET_TO_BL2			:= 1
+ BL2_INV_DCACHE			:= 0
+ 
++# A5E_HPS_OCRAM_BOOT: BL31 and BL33 are pre-loaded in OCRAM; skip FIP/storage loading
++# and apply OCRAM-specific memory layout and cache configuration.
++A5E_HPS_OCRAM_BOOT			?=	0
++$(eval $(call assert_boolean,A5E_HPS_OCRAM_BOOT))
++$(eval $(call add_define,A5E_HPS_OCRAM_BOOT))
++
+ #To get the TF-A version via SMC calls
+ DEFINES += -DVERSION_MAJOR=${VERSION_MAJOR}
+ DEFINES += -DVERSION_MINOR=${VERSION_MINOR}
+diff --git a/plat/intel/soc/common/bl2_plat_mem_params_desc.c b/plat/intel/soc/common/bl2_plat_mem_params_desc.c
+index a09fb70..205e7d6 100644
+--- a/plat/intel/soc/common/bl2_plat_mem_params_desc.c
++++ b/plat/intel/soc/common/bl2_plat_mem_params_desc.c
+@@ -68,10 +68,17 @@ static bl_mem_params_node_t bl2_mem_params_descs[] = {
+ 		.ep_info.spsr = SPSR_64(MODE_EL3, MODE_SP_ELX,
+ 			DISABLE_ALL_EXCEPTIONS),
+ 
++#if A5E_HPS_OCRAM_BOOT
++		/* BL31 is pre-loaded into OCRAM alongside BL2 */
++		SET_STATIC_PARAM_HEAD(image_info, PARAM_EP,
++			VERSION_2, image_info_t,
++			IMAGE_ATTRIB_PLAT_SETUP | IMAGE_ATTRIB_SKIP_LOADING),
++#else
+ 		SET_STATIC_PARAM_HEAD(image_info, PARAM_EP,
+ 			VERSION_2, image_info_t, IMAGE_ATTRIB_PLAT_SETUP),
+ 		.image_info.image_base = BL31_BASE,
+ 		.image_info.image_max_size = BL31_LIMIT - BL31_BASE,
++#endif /* A5E_HPS_OCRAM_BOOT */
+ 
+ 		.next_handoff_image_id = BL33_IMAGE_ID,
+ 	},
+@@ -83,11 +90,17 @@ static bl_mem_params_node_t bl2_mem_params_descs[] = {
+ 			VERSION_2, entry_point_info_t, NON_SECURE | EXECUTABLE),
+ 		.ep_info.pc = PLAT_NS_IMAGE_OFFSET,
+ 
++#ifdef PRELOADED_BL33_BASE
++		/* BL33 is pre-loaded into OCRAM */
++		SET_STATIC_PARAM_HEAD(image_info, PARAM_EP,
++			VERSION_2, image_info_t, IMAGE_ATTRIB_SKIP_LOADING),
++#else
+ 		SET_STATIC_PARAM_HEAD(image_info, PARAM_EP,
+ 			VERSION_2, image_info_t, 0),
+ 		.image_info.image_base = PLAT_NS_IMAGE_OFFSET,
+ 		.image_info.image_max_size =
+ 			0x0 + 0x40000000 - PLAT_NS_IMAGE_OFFSET,
++#endif /* PRELOADED_BL33_BASE */
+ # if ARM_LINUX_KERNEL_AS_BL33 != 0
+ 		.next_handoff_image_id = NT_FW_CONFIG_ID,
+ 	},

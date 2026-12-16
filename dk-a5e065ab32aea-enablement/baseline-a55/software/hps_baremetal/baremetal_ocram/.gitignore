@@ -5,3 +5,5 @@ ghrd_*.sof
 *.jic
 *.rbf
 *.map
+cmake-linux/
+cmake-*-linux-x86_64*

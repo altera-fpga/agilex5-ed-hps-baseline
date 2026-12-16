@@ -291,7 +291,7 @@ print-env:
 
 .PHONY: print-env-int
 print-env-int:
-	$(info GHRD Build Environment)
+	$(info Build Environment)
 	$(info ----------------)
 	$(info PATH=$(PATH))
 	$(info LD_LIBRARY_PATH=$(LD_LIBRARY_PATH))
@@ -301,7 +301,7 @@ print-env-int:
 
 .PHONY: help
 help:
-	$(info GHRD Build)
+	$(info Build)
 	$(info ----------------)
 	$(info    all         : Run and "all" target on each of the target designs)
 	$(info ----------------)

@@ -1,0 +1,6 @@
+# Zephyr west workspace artifacts (manifest is zephyr/).
+# Created by: cd software && west init -l zephyr && west update
+.west/
+zephyrproject/
+modules/
+bootloader/

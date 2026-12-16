@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+#
+# West manifest for this design. The workspace root is the parent software/
+# directory. From software/: west init -l zephyr fetches Zephyr, imported
+# modules (fatfs), and ATF beside this folder. ATF is separate firmware,
+# packed with zephyr.bin into fip.bin.
+manifest:
+  remotes:
+    - name: altera-fpga
+      url-base: https://github.com/altera-fpga
+
+  projects:
+    - name: zephyr
+      remote: altera-fpga
+      repo-path: zephyr-socfpga
+      revision: socfpga_26.3.1
+      import:
+        name-allowlist:
+          - fatfs
+      path: zephyrproject/zephyr
+
+    - name: arm-trusted-firmware
+      remote: altera-fpga
+      repo-path: arm-trusted-firmware
+      revision: socfpga_v2.15.1
+      path: bootloader/tf-a
+
+  self:
+    path: zephyr

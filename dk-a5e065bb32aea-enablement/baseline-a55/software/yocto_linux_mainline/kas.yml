@@ -7,38 +7,38 @@ header:
 repos:
   bitbake:
     url: https://github.com/openembedded/bitbake.git
-    branch: "2.18"
-    commit: 0ad6c1c34a5e07a5f8dd66ab248c1e7b37b69fa9
+    branch: "2.20"
+    commit: 7f7ae8cd58993a389adbd130b07ea5de8415d2f9
     layers:
       .: disabled
   openembedded-core:
     url: https://github.com/openembedded/openembedded-core.git
-    branch: wrynose
-    commit: 00c66f1d38a234f7738c2eb8fafa41b4f057a865
+    branch: blacksail
+    commit: 28fa337f9075c8f991441e713cbf5a56d66737af
     layers:
       meta:
   meta-yocto:
     url: https://git.yoctoproject.org/meta-yocto
-    branch: wrynose
-    commit: 1b132647002eea43a2c7a7f857f63f42dacbc26c
+    branch: blacksail
+    commit: c5b4882e75c926e44e141efcdb7e3f75945389ab
     layers:
       meta-poky:
       meta-yocto-bsp:
   meta-openembedded:
     url: https://github.com/openembedded/meta-openembedded
-    branch: wrynose
-    commit: 14282a02be9c74a1276a7cda7d6c89e054699a11
+    branch: blacksail
+    commit: a0413b03fe80a66a454e5364768d36cd1fdbeb7e
     layers:
       meta-oe:
       meta-python:
       meta-networking:
   meta-clang:
     url: https://github.com/kraj/meta-clang.git
-    branch: wrynose
-    commit: ef0d22f21910a0c30c967eeb17d8f209806e2d81
+    branch: master
+    commit: 555882484074bbc97f3bd2e6ced7c34f1ad548f8
   meta-altera-fpga:
     url: https://github.com/altera-fpga/meta-altera-fpga.git
-    tag: QPDS26.3_REL_BASELINE_PR
+    tag: rel_blacksail_26.12.01_pr
     layers:
       meta-altera-bsp:
       meta-altera-platform:

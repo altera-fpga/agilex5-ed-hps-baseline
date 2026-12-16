@@ -1,0 +1,25 @@
+# Build trees and generated images
+build/
+build_*/
+output_files/
+*.log
+
+# Local Python / caches
+.venv/
+.pip-cache/
+.tmp/
+.toolchain/
+
+# West trees belong under software/; ignore if created here by mistake
+.west/
+/bootloader/
+/src/
+/modules/
+/zephyrproject/
+
+# Site paths and tool locations (see local.env.example)
+local.env
+
+# Python bytecode
+__pycache__/
+*.pyc

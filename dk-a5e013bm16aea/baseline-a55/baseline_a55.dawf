@@ -1,3 +1,5 @@
+#Report waivers by msyedx at 09/28/2026 20:19:03
+
 ::drc::add_waiver \
 	-description {Multiple reset synchronizers are detected within the design and this means some part of the design may come out of reset at different clock cycle. This is not likely to cause any design issues since the HPS will not initiate communication with the fabric core logic immediately after reset is released.} \
 	-rule_id {RDC-50003} \
@@ -45,5 +47,25 @@
 	-stages {{Timing Signoff}} \
 	-tag {} \
 	-timestamp {2026-06-09*08:00:00} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - false_path exceptions target nodes with no timing paths.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4_510' && Reason == 'Exception is invalid (covers no paths)'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-28*20:06:09} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - Duplicate constraint that another constraint already overrides.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4_510' && Reason == 'Exception is fully overridden'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-28*21:07:46} \
 	-owner {user} \
 	-no_warn

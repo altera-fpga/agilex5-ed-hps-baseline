@@ -4,8 +4,8 @@ header:
 repos:
   meta-virtualization:
     url: https://git.yoctoproject.org/meta-virtualization
-    branch: wrynose
-    commit: 70a5d5a65d7237cfe978961fa4d8765c895cddc8
+    branch: blacksail
+    commit: c682ff61026184ffec84dfe2cc397d6fc8601a38
 
   meta-openembedded:
     layers:
@@ -17,9 +17,9 @@ local_conf_header:
     # Adds virtualization and xen DISTRO_FEATURES
     DISTRO_FEATURES:append = " virtualization xen"
 
-    # Force Xen 4.19 version (PV in meta-virtualization xen_4.19.bb is "4.19.0+stable")
-    PREFERRED_VERSION_xen = "4.19.0+stable"
-    PREFERRED_VERSION_xen-tools = "4.19+stable"
+    # Force Xen 4.22 version (PV in meta-virtualization xen_4.22.bb is "4.22.0+stable")
+    PREFERRED_VERSION_xen = "4.22.0+stable"
+    PREFERRED_VERSION_xen-tools = "4.22.0+stable"
 
     # Add XEN tools and utilities to the image
     IMAGE_INSTALL:append = " xen-tools net-tools"

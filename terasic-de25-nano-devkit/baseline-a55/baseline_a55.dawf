@@ -37,3 +37,23 @@
 	-timestamp {2026-04-29*10:06:00} \
 	-owner {user} \
 	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - false_path exceptions target nodes with no timing paths.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4_510' && Reason == 'Exception is invalid (covers no paths)'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-29*17:29:06} \
+	-owner {user} \
+	-no_warn
+
+::drc::add_waiver \
+	-description {Temporary Waiver: TMC-20025 from EMIF IP-generated SDC - Duplicate constraint that another constraint already overrides.} \
+	-rule_id {TMC-20025} \
+	-query_string {Location =~ 'hps_subsys_emif_io96b_ecc_hps_emif_io96b_lpddr4_510' && Reason == 'Exception is fully overridden'} \
+	-stages {{Timing Signoff}} \
+	-tag {} \
+	-timestamp {2026-09-29*17:29:37} \
+	-owner {user} \
+	-no_warn

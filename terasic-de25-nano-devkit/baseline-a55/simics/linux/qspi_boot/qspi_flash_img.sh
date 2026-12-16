@@ -41,6 +41,15 @@ else
 fi
 
 #--------------------------------------
+# Use prebuilt RPD when present.
+#--------------------------------------
+RPD_FILE="qspi_boot.rpd"
+if [[ -f "$RPD_FILE" ]]; then
+    echo "[INFO] qspi_boot.rpd already exists. Skipping UBI/RPD reconstruction."
+    exit 0
+fi
+
+#--------------------------------------
 # Ubinize step if hps.bin does not exist
 #--------------------------------------
 UBINIZE_CFG="$BOOTDIR_ABS/ubinize.cfg"
@@ -63,23 +72,18 @@ else
 fi
 
 #--------------------------------------
-# Generate final RPD file if not exists
+# Generate final RPD file
 #--------------------------------------
-RPD_FILE="qspi_boot.rpd"
-if [[ ! -f "$RPD_FILE" ]]; then
-    if [[ -f "$BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg" ]]; then
-        echo "[INFO] Creating RPD using Quartus..."
-        cp u-boot.itb u-boot-itb.bin
-        quartus_pfg -c "$BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg"
-        if [[ ! -f "$RPD_FILE" ]]; then
-            echo "[ERROR] RPD file qspi_boot.rpd not found!"
-            exit 1
-        fi
-        echo "[SUCCESS] QSPI flash image created: qspi_boot.rpd"
-    else
-        echo "[ERROR] PFG file not found: $BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg"
+if [[ -f "$BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg" ]]; then
+    echo "[INFO] Creating RPD using Quartus..."
+    cp u-boot.itb u-boot-itb.bin
+    quartus_pfg -c "$BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg"
+    if [[ ! -f "$RPD_FILE" ]]; then
+        echo "[ERROR] RPD file qspi_boot.rpd not found!"
         exit 1
     fi
+    echo "[SUCCESS] QSPI flash image created: qspi_boot.rpd"
 else
-    echo "[INFO] qspi_boot.rpd already exists. Skipping RPD creation."
+    echo "[ERROR] PFG file not found: $BOOTDIR_ABS/qspi_flash_image_agilex5-final.pfg"
+    exit 1
 fi

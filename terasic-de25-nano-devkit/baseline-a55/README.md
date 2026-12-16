@@ -1,6 +1,6 @@
-# HPS Baseline-A55 System Example Design for Terasic DE25 Nano Development and Education Board
+# HPS Baseline-A55 System Example Design for DE25 Nano Development and Education Board
 
-HPS Baseline-A55 System Example Design for Terasic DE25 Nano Development and Education Board.
+HPS Baseline-A55 System Example Design for DE25 Nano Development and Education Board.
 
 ## Description
 
@@ -19,7 +19,7 @@ Refer to the <a href=\"https://altera-fpga.github.io/latest/embedded-designs/agi
 </li><li>HPS Peripheral and I/O (SD/MMC, EMAC, MDIO, USB, I3C, JTAG, UART, and GPIO)
 </li><li>HPS Clock and Reset
 </li><li>HPS FPGA Bridge and Interrupt
-</li></ul><li>HPS EMIF configuration
+</li></ul><li>HPS EMIF configuration (starting 25.1.1 ECC is enabled by default)
 </li><li>System integration with FPGA IPs
 <ul><li>Core subsystem that consists of NiosV subsystem, 256KB of FPGA On-Chip Memory, System ID, Programmable I/O (PIO) IP for controlling DIPSW, PushButton, and LEDs.
 </li><li>NiosV subsystem that consists of JTAG Avalon Master Bridge IP and Address Span Extender IP to allow System-Console debug activity and FPGA content access through JTAG.
@@ -36,20 +36,19 @@ Refer to the <a href=\"https://altera-fpga.github.io/latest/embedded-designs/agi
 ## Project Details
 
 - **Family**: Agilex 5 E-Series
-- **Quartus Version**: 26.3
+- **Quartus Version**: 26.3.1
 - **Development Kit**: DE25 Nano Development and Education Board
 - **Device Part**: A5EB013BB23BE4SCS
 - **Category**: HPS
 - **Source**: Quartus Prime Pro
-- **URL**: https://github.com/altera-fpga/agilex5-ed-hps-baseline
+- **URL**: https://github.com/altera-fpga/agilex5e-ed-gsrd
 - **Design Package**: terasic-de25-nano-devkit-baseline-a55.zip
 - **Documentations**: https://altera-fpga.github.io/latest/embedded-designs/agilex-5/e-series/premium/gsrd/ug-gsrd-agx5e-premium/
 
 ## Documentations
 
-- **Title**: HPS Baseline System Example Design User Guide for the Terasic DE25 Nano Development and Education Board
-**URL**: TBD
-
+- **Title**: HPS Baseline System Example Design User Guide for the DE25 Nano Development and Education Board
+**URL**: https://altera-fpga.github.io/latest/embedded-designs/agilex-5/e-series/premium/gsrd/ug-gsrd-agx5e-premium/
 ## Software projects
 
 | Project | Description |
@@ -59,7 +58,7 @@ Refer to the <a href=\"https://altera-fpga.github.io/latest/embedded-designs/agi
 
 
 ## Design overview
-![Block Diagram Baseline-A55 design overview](images/oobe-baseline-overview-no-ilc.png)
+![Block Diagram Baseline-A55 design overview](images/oobe-baseline-overview.png)
 
 ## Hard Processor System (HPS)
 This design's HPS configuration matches the board schematic.
@@ -71,10 +70,10 @@ Refer to [External Memory Interfaces (EMIF) IP User Guide: Agilex 5 FPGAs and So
 
 ## Bridges
 Bridges are used to move data between FPGA fabric and HPS logic.
-Refer to [HPS Bridges](https://docs.altera.com/r/docs/813752/26.3/hard-processor-system-component-reference-manual-agilex-5-socs/fpga-bridges).
+Refer to [HPS Bridges](https://docs.altera.com/r/docs/813752/26.1.1/hard-processor-system-component-reference-manual-agilex-5-socs/fpga-bridges).
 
 The HPS address map and the FPGA address map are the same for Agilex 5.
-Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical) for more information.
+Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical) for more information.
 
 Therefore, when accessing HPS logic in uboot or linux, the base address would be the same as, when using [NiosV Subsystem](#niosv-subsystem) from FPGA fabric.
 
@@ -88,7 +87,7 @@ Therefore, when accessing HPS logic in uboot or linux, the base address would be
 ## Core Subsystem
 
 ### NiosV Subsystem
-In the NiosV subsystem, the JTAG Avalon Master Bridge IP interface allows access to the peripherals in the FPGA with System Console. This access does not rely on HPS software drivers. Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.3/quartus-prime-pro-edition-user-guide/analyzing-and-debugging-designs-with-system-console) for information about system console.
+In the NiosV subsystem, the JTAG Avalon Master Bridge IP interface allows access to the peripherals in the FPGA with System Console. This access does not rely on HPS software drivers. Refer to this [Guide](https://docs.altera.com/r/docs/683819/26.1/quartus-prime-pro-edition-user-guide/analyzing-and-debugging-designs-with-system-console) for information about system console.
 
 | NiosV                                | Attribute                    | Addresss Offset                           | Size (bytes)     |
 |:-------------------------------------|------------------------------|-------------------------------------------|:----------------:|
@@ -204,6 +203,8 @@ Compute_address = F2H Address Span Extender IP window slave address (0x4000_0000
 ### Peripherals
 | Peripheral | Address Offset | Size (bytes) | Attribute | Interrupt Number
 | :-- | :-- | :-- | :-- | :-- |
+| interval_timer | 0x0000_0000 | 32 | Interval timer | 1 |
+| interrupt_latency_counter | 0x0000_0100 | 256 | Measures interval timer interrupt latency | None |
 | sysid | 0x0001_0000 | 8 | Unique system ID   | None |
 | led_pio | 0x0001_0080 | 16 | LED outputs   | None |
 | button_pio | 0x0001_0060 | 16 | Push button inputs | 0 |
@@ -212,8 +213,8 @@ Compute_address = F2H Address Span Extender IP window slave address (0x4000_0000
 #### Notes
 - There are 4 user DIP switch inputs, 2 user push-button inputs, and 8 LED outputs connected to FPGA pins on the DE25 Nano Development and Education Board.
   -  Only the lower seven bits of LED outputs are available for software to control. The most significant bit of the LED is used in the design top module as heartbeat led. This LED blinks when the fpga design is loaded. Users will not be able to control this LED with HPS software, for example U-Boot or Linux.
-- The peripheral components in core subsystem can be accessed via the LWS2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical).
-- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to fpga2hps_interrupt_irq0[0] in [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/814346/26.3/hard-processor-system-technical-reference-manual-agilex-5-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps).
+- The peripheral components in core subsystem can be accessed via the LWS2F bridge and have offset of 0x0_2000_0000. Refer to [Total Address Map Graphical](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/total-address-map-graphical).
+- The FPGA IRQ has offset of 17 when mapped to Generic Interrupt Controller (GIC) in device tree structure(dts). Refer to fpga2hps_interrupt_irq0[0] in [GIC Shared Peripheral Interrupts Map for the SoC HPS](https://docs.altera.com/r/docs/814346/26.1.1/hard-processor-system-technical-reference-manual-agilex-5-socs/gic-shared-peripheral-interrupts-map-for-the-soc-hps).
 
 ## Hardware build
 

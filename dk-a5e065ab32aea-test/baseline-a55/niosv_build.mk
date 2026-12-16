@@ -13,7 +13,7 @@ sim/nios_mem.hex: nios_mem.hex
 
 .PHONY: $(NIOSV_FW_TARGET)-clean
 $(NIOSV_FW_TARGET)-clean:
-	git clean -dfx -- niosv_fw
+	-rm -rf niosv_fw/bsp/* niosv_fw/app/build
 	-rm -f nios_mem.hex sim/nios_mem.hex
 
 NIOSV_GCC_ON_PATH := $(shell command -v riscv32-unknown-elf-gcc 2>/dev/null)

@@ -1,0 +1,696 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7d0c1df..181b888 100755
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -28,6 +28,8 @@ set(PLAT "" CACHE STRING "Platform (agilex5 or agilex3)")
+ set(ATF_DIRECT_BOOT "0" CACHE STRING "Enable ATF direct boot build path")
+ set(SDMMC_DEV_TYPE "sd" CACHE STRING "SD/MMC card protocol: sd or emmc")
+ 
++option(BRIDGE_NO_ATF "Drive the FPGA bridges via MMIO instead of the SiP service" OFF)
++
+ string(TOLOWER "${SDMMC_DEV_TYPE}" _SDMMC_DEV_TYPE_LC)
+ if (_SDMMC_DEV_TYPE_LC STREQUAL "sd")
+   set(SDMMC_DEV_TYPE "sd" CACHE STRING "SD/MMC card protocol: sd or emmc" FORCE)
+@@ -43,8 +45,16 @@ message(STATUS "Build mode       : ${BUILD_MODE}")
+ message(STATUS "Debug            : ${DEBUG}")
+ message(STATUS "ATF direct boot  : ${ATF_DIRECT_BOOT}")
+ message(STATUS "SDMMC device     : ${SDMMC_DEV_TYPE}")
++message(STATUS "Bridge w/o ATF   : ${BRIDGE_NO_ATF}")
+ message(STATUS "====================================")
+ 
++if (BRIDGE_NO_ATF)
++  if (NOT PLAT STREQUAL "agilex5")
++    message(FATAL_ERROR "BRIDGE_NO_ATF is only implemented for PLAT=agilex5")
++  endif()
++  add_compile_definitions(BM_BRIDGE_NO_ATF)
++endif()
++
+ add_compile_definitions(GIT_COMMIT_ID="${GIT_COMMIT_HASH}")
+ add_compile_definitions(ATF_DIRECT_BOOT="${ATF_DIRECT_BOOT}")
+ if (SDMMC_DEV_TYPE STREQUAL "emmc")
+diff --git a/drivers/bridge/socfpga_bridge_ll.c b/drivers/bridge/socfpga_bridge_ll.c
+index 79adda8..0ab3f54 100644
+--- a/drivers/bridge/socfpga_bridge_ll.c
++++ b/drivers/bridge/socfpga_bridge_ll.c
+@@ -14,7 +14,12 @@
+ #include <string.h>
+ 
+ #include "socfpga_bridge_ll.h"
++
++#if defined(BM_BRIDGE_NO_ATF) && defined(PLAT_AGILEX5)
++#include "fpga_bridge_plat.h"
++#else
+ #include "socfpga_sip_handler.h"
++#endif
+ 
+ /* SiP "set bridges" command and the two operations it accepts */
+ #define SIP_SMC_HPS_SET_BRIDGES    (0xC2000032ULL)
+@@ -60,8 +65,7 @@ const char *bridge_ll_name(bridge_ll_id_t id)
+ 
+ int32_t bridge_ll_set(bridge_ll_id_t id, bool enable)
+ {
+-    uint64_t sip_args[SMC_CALL_REG_COUNT];
+-    int      sip_ret;
++    int ret;
+ 
+     if ((unsigned)id >= (unsigned)BRIDGE_LL_ID_MAX)
+     {
+@@ -69,20 +73,42 @@ int32_t bridge_ll_set(bridge_ll_id_t id, bool enable)
+         return BRIDGE_LL_OP_EINVAL;
+     }
+ 
++#if defined(BM_BRIDGE_NO_ATF) && defined(PLAT_AGILEX5)
++    if (enable)
++    {
++        ret = platform_fpga_bridge_init(s_bridge_table[id].mask);
++    }
++    else
++    {
++        ret = platform_fpga_bridge_disable(s_bridge_table[id].mask);
++    }
++
++    if (ret != 0)
++    {
++        printf("BRIDGE LL: %s %s failed (rc %d)\n",
++               enable ? "enable" : "disable",
++               s_bridge_table[id].name,
++               ret);
++        return BRIDGE_LL_OP_EIO;
++    }
++#else
++    uint64_t sip_args[SMC_CALL_REG_COUNT];
++
+     (void)memset(sip_args, 0, sizeof(sip_args));
+     sip_args[0] = enable ? BRIDGE_LL_SIP_OP_ENABLE : BRIDGE_LL_SIP_OP_DISABLE;
+     sip_args[1] = (uint64_t)s_bridge_table[id].mask;
+ 
+-    sip_ret = smc_call(SIP_SMC_HPS_SET_BRIDGES, sip_args);
++    ret = smc_call(SIP_SMC_HPS_SET_BRIDGES, sip_args);
+ 
+-    if (sip_ret != SIP_SMC_STATUS_OK)
++    if (ret != SIP_SMC_STATUS_OK)
+     {
+         printf("BRIDGE LL: %s %s failed (sip status %d)\n",
+                enable ? "enable" : "disable",
+                s_bridge_table[id].name,
+-               sip_ret);
++               ret);
+         return BRIDGE_LL_OP_EIO;
+     }
++#endif
+ 
+     printf("BRIDGE LL: %s %sd successfully\n",
+            s_bridge_table[id].name,
+diff --git a/lib/lib_fault_probe.S b/lib/lib_fault_probe.S
+new file mode 100644
+index 0000000..826904a
+--- /dev/null
++++ b/lib/lib_fault_probe.S
+@@ -0,0 +1,92 @@
++/*
++ * SPDX-FileCopyrightText: Copyright (C) 2026 Altera Corporation
++ *
++ * SPDX-License-Identifier: MIT-0
++ */
++
++    .section .data.fault_probe, "aw", %progbits
++    .align 3
++
++    .global bm_fault_probe_resume
++bm_fault_probe_resume:
++    .quad 0
++
++    .global bm_fault_probe_active
++bm_fault_probe_active:
++    .word 0
++
++    .global bm_fault_probe_taken
++bm_fault_probe_taken:
++    .word 0
++
++    .section .text.fault_probe, "ax", %progbits
++    .align 2
++
++.macro PROBE_ARM
++    adrp    x6, bm_fault_probe_resume
++    add     x6, x6, :lo12:bm_fault_probe_resume
++    str     x7, [x6]
++
++    adrp    x8, bm_fault_probe_taken
++    add     x8, x8, :lo12:bm_fault_probe_taken
++    str     wzr, [x8]
++
++    adrp    x9, bm_fault_probe_active
++    add     x9, x9, :lo12:bm_fault_probe_active
++    mov     w6, #1
++    str     w6, [x9]
++    dsb     sy
++    isb
++
++    mrs     x10, daif
++    msr     daifclr, #4
++.endm
++
++    .global bm_probe_read32
++    .type bm_probe_read32, %function
++bm_probe_read32:
++    mov     x4, x0
++    mov     x5, x1
++    adr     x7, .Lread_fault
++    PROBE_ARM
++
++    ldr     w11, [x4]
++    dsb     sy
++    isb
++
++    msr     daif, x10
++    str     wzr, [x9]
++    dsb     sy
++    str     w11, [x5]
++    mov     w0, #0
++    ret
++
++.Lread_fault:
++    msr     daif, x10
++    mov     w0, #-1
++    ret
++    .size bm_probe_read32, . - bm_probe_read32
++
++    .global bm_probe_write32
++    .type bm_probe_write32, %function
++bm_probe_write32:
++    mov     x4, x0
++    mov     x5, x1
++    adr     x7, .Lwrite_fault
++    PROBE_ARM
++
++    str     w5, [x4]
++    dsb     sy
++    isb
++
++    msr     daif, x10
++    str     wzr, [x9]
++    dsb     sy
++    mov     w0, #0
++    ret
++
++.Lwrite_fault:
++    msr     daif, x10
++    mov     w0, #-1
++    ret
++    .size bm_probe_write32, . - bm_probe_write32
+diff --git a/lib/lib_fault_probe.h b/lib/lib_fault_probe.h
+new file mode 100644
+index 0000000..e80ad5b
+--- /dev/null
++++ b/lib/lib_fault_probe.h
+@@ -0,0 +1,28 @@
++/*
++ * SPDX-FileCopyrightText: Copyright (C) 2026 Altera Corporation
++ *
++ * SPDX-License-Identifier: MIT-0
++ */
++
++#ifndef __LIB_FAULT_PROBE_H__
++#define __LIB_FAULT_PROBE_H__
++
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++extern volatile uint32_t bm_fault_probe_active;
++extern volatile uint64_t bm_fault_probe_resume;
++extern volatile uint32_t bm_fault_probe_taken;
++
++int bm_probe_read32(uint64_t addr, uint32_t *out);
++
++int bm_probe_write32(uint64_t addr, uint32_t val);
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif /* __LIB_FAULT_PROBE_H__ */
+diff --git a/platform/agilex5/CMakeLists.txt b/platform/agilex5/CMakeLists.txt
+index c47de9e..4bbe6b5 100755
+--- a/platform/agilex5/CMakeLists.txt
++++ b/platform/agilex5/CMakeLists.txt
+@@ -1,6 +1,7 @@
+ target_sources(platform_obj PRIVATE
+     platform_setup.c
+     clk_mngr_platform.c
++    fpga_bridge_plat.c
+ )
+ 
+ target_include_directories(platform_obj PUBLIC
+diff --git a/platform/agilex5/fpga_bridge_plat.c b/platform/agilex5/fpga_bridge_plat.c
+new file mode 100644
+index 0000000..e562ba4
+--- /dev/null
++++ b/platform/agilex5/fpga_bridge_plat.c
+@@ -0,0 +1,333 @@
++/*
++ * SPDX-FileCopyrightText: Copyright (C) 2026 Altera Corporation
++ *
++ * SPDX-License-Identifier: MIT-0
++ */
++
++#include <stdint.h>
++
++#include "errno.h"
++#include "fpga_bridge_plat.h"
++#include "mmio.h"
++#include "platform_def.h"
++
++#define RSTMGR_HDSKEN               (SOCFPGA_RESET_MANAGER_BASE_ADDR + 0x010U)
++#define RSTMGR_HDSKREQ              (SOCFPGA_RESET_MANAGER_BASE_ADDR + 0x014U)
++#define RSTMGR_HDSKACK              (SOCFPGA_RESET_MANAGER_BASE_ADDR + 0x018U)
++#define RSTMGR_BRGMODRST            (SOCFPGA_RESET_MANAGER_BASE_ADDR + 0x02CU)
++
++#define HDSKEN_FPGAHSEN             0x00000004U
++#define HDSKEN_LWS2F_FLUSH          0x00000200U
++#define HDSKEN_S2F_FLUSH            0x00000400U
++#define HDSKEN_F2S_FLUSH            0x00001000U
++
++#define HDSK_FPGAHS                 0x00000004U
++#define HDSK_LWSOC2FPGA             0x00000200U
++#define HDSK_SOC2FPGA               0x00000400U
++#define HDSK_FPGA2SOC               0x00001000U
++
++#define FPGA_BRIDGE_SYSMGR_BASE     0x10D12000U
++#define SYSMGR_FPGA_BRIDGE_CTRL     (FPGA_BRIDGE_SYSMGR_BASE + 0x05CU)
++#define SYSMGR_F2S_BRIDGE_CTRL      (FPGA_BRIDGE_SYSMGR_BASE + 0x14CU)
++
++#define SYSMGR_SOC2FPGA_CTRL_EN     (1U << 0)
++#define SYSMGR_LWSOC2FPGA_CTRL_EN   (1U << 1)
++#define SYSMGR_F2S_CTRL_EN          (1U << 0)
++
++#define NOC_FW_SOC2FPGA_SCR         (SOCFPGA_NOC_FIREWALL_BASE + 0x200U)
++#define NOC_FW_LWSOC2FPGA_SCR       (SOCFPGA_NOC_FIREWALL_BASE + 0x300U)
++#define NOC_FW_BRIDGE_OPEN          0x0FFE0301U
++
++#define CCU_CAIU0_BASE              SOCFPGA_CCU_BASE
++#define CCU_CAIU0_AMIGR             (CCU_CAIU0_BASE + 0x3C0U)
++#define CCU_CAIU0_GPRAR4            (CCU_CAIU0_BASE + 0x440U)
++#define CCU_CAIU0_GPRBLR4           (CCU_CAIU0_BASE + 0x444U)
++#define CCU_CAIU0_GPRBHR4           (CCU_CAIU0_BASE + 0x448U)
++#define CCU_CAIU0_GPRAR5            (CCU_CAIU0_BASE + 0x450U)
++#define CCU_CAIU0_GPRBLR5           (CCU_CAIU0_BASE + 0x454U)
++#define CCU_CAIU0_GPRBHR5           (CCU_CAIU0_BASE + 0x458U)
++
++#define CCU_AMIGR_MASK              0x0000001FU
++#define CCU_AMIGR_EN                0x00000003U
++#define CCU_GPRAR_MASK              0xC1F03E1FU
++#define CCU_GPRBHR_MASK             0x000000FFU
++#define CCU_LWSOC2FPGA_GPRAR        0xC1100006U
++#define CCU_LWSOC2FPGA_GPRBL        0x00020000U
++#define CCU_SOC2FPGA_GPRAR          0xC1200006U
++#define CCU_SOC2FPGA_GPRBL          0x00040000U
++
++#ifndef FPGA_BRIDGE_SPIN_PER_MS
++#define FPGA_BRIDGE_SPIN_PER_MS     250000U
++#endif
++
++static void bridge_delay_ms(uint32_t ms)
++{
++    volatile uint64_t spin = (uint64_t)ms * FPGA_BRIDGE_SPIN_PER_MS;
++
++    while (spin != 0U)
++    {
++        spin--;
++    }
++}
++
++static int bridge_poll(uint32_t reg, uint32_t mask, uint32_t expect, uint32_t timeout_ms)
++{
++    uint32_t step;
++
++    for (step = 0U; step <= timeout_ms; step++)
++    {
++        if ((RD_REG32(reg) & mask) == expect)
++        {
++            return 0;
++        }
++        bridge_delay_ms(1U);
++    }
++
++    return -ETIMEDOUT;
++}
++
++static void reg_setbits(uint32_t reg, uint32_t bits)
++{
++    WR_REG32(reg, RD_REG32(reg) | bits);
++}
++
++static void reg_clrbits(uint32_t reg, uint32_t bits)
++{
++    WR_REG32(reg, RD_REG32(reg) & ~bits);
++}
++
++static void reg_clrsetbits(uint32_t reg, uint32_t mask, uint32_t val)
++{
++    WR_REG32(reg, (RD_REG32(reg) & ~mask) | (val & mask));
++}
++
++void platform_fpga_bridge_firewall_open(void)
++{
++    WR_REG32(NOC_FW_SOC2FPGA_SCR, NOC_FW_BRIDGE_OPEN);
++    WR_REG32(NOC_FW_LWSOC2FPGA_SCR, NOC_FW_BRIDGE_OPEN);
++}
++
++void platform_fpga_bridge_ccu_open(void)
++{
++    WR_REG32(CCU_CAIU0_GPRBLR4, CCU_LWSOC2FPGA_GPRBL);
++    reg_clrsetbits(CCU_CAIU0_GPRBHR4, CCU_GPRBHR_MASK, 0U);
++    reg_clrsetbits(CCU_CAIU0_GPRAR4, CCU_GPRAR_MASK, CCU_LWSOC2FPGA_GPRAR);
++
++    WR_REG32(CCU_CAIU0_GPRBLR5, CCU_SOC2FPGA_GPRBL);
++    reg_clrsetbits(CCU_CAIU0_GPRBHR5, CCU_GPRBHR_MASK, 0U);
++    reg_clrsetbits(CCU_CAIU0_GPRAR5, CCU_GPRAR_MASK, CCU_SOC2FPGA_GPRAR);
++
++    reg_clrsetbits(CCU_CAIU0_AMIGR, CCU_AMIGR_MASK, CCU_AMIGR_EN);
++
++    __asm__ volatile("dsb sy; isb" ::: "memory");
++}
++
++static int s2f_bridge_enable(uint32_t brgmodrst_bit, uint32_t hdsk_bit,
++                             uint32_t sysmgr_bit)
++{
++    int ret = 0;
++
++    if ((RD_REG32(RSTMGR_BRGMODRST) & brgmodrst_bit) == 0U)
++    {
++        reg_setbits(SYSMGR_FPGA_BRIDGE_CTRL, sysmgr_bit);
++        return 0;
++    }
++
++    reg_setbits(RSTMGR_HDSKREQ, hdsk_bit);
++    bridge_delay_ms(1U);
++
++    reg_setbits(RSTMGR_BRGMODRST, brgmodrst_bit);
++    bridge_delay_ms(1U);
++
++    reg_clrbits(RSTMGR_HDSKREQ, hdsk_bit);
++    bridge_delay_ms(1U);
++
++    reg_setbits(RSTMGR_HDSKACK, hdsk_bit);
++    bridge_delay_ms(1U);
++
++    reg_clrbits(RSTMGR_BRGMODRST, brgmodrst_bit);
++    bridge_delay_ms(1U);
++
++    reg_setbits(SYSMGR_FPGA_BRIDGE_CTRL, sysmgr_bit);
++
++    return ret;
++}
++
++static int f2s_bridge_enable(void)
++{
++    int ret = 0;
++
++    if ((RD_REG32(RSTMGR_BRGMODRST) & FPGA_BRIDGE_FPGA2SOC) == 0U)
++    {
++        reg_setbits(SYSMGR_F2S_BRIDGE_CTRL, SYSMGR_F2S_CTRL_EN);
++        return 0;
++    }
++
++    reg_clrbits(RSTMGR_BRGMODRST, FPGA_BRIDGE_FPGA2SOC);
++
++    reg_setbits(RSTMGR_HDSKACK, HDSK_FPGAHS);
++    reg_clrbits(RSTMGR_HDSKREQ, HDSK_FPGAHS);
++    ret = bridge_poll(RSTMGR_HDSKACK, HDSK_FPGAHS, 0U, 1000U);
++
++    reg_setbits(RSTMGR_HDSKACK, HDSK_FPGA2SOC);
++    reg_clrbits(RSTMGR_HDSKREQ, HDSK_FPGA2SOC);
++    if (ret == 0)
++    {
++        ret = bridge_poll(RSTMGR_HDSKACK, HDSK_FPGA2SOC, 0U, 1000U);
++    }
++
++    reg_setbits(SYSMGR_F2S_BRIDGE_CTRL, SYSMGR_F2S_CTRL_EN);
++
++    return ret;
++}
++
++int platform_fpga_bridge_enable(uint32_t mask)
++{
++    int ret = 0;
++    int rc;
++
++    if ((mask & ~(FPGA_BRIDGE_SOC2FPGA | FPGA_BRIDGE_LWSOC2FPGA |
++                  FPGA_BRIDGE_FPGA2SOC)) != 0U)
++    {
++        return -EINVAL;
++    }
++
++    reg_setbits(RSTMGR_HDSKEN, HDSKEN_S2F_FLUSH | HDSKEN_LWS2F_FLUSH);
++
++    if ((mask & FPGA_BRIDGE_SOC2FPGA) != 0U)
++    {
++        rc = s2f_bridge_enable(FPGA_BRIDGE_SOC2FPGA, HDSK_SOC2FPGA,
++                               SYSMGR_SOC2FPGA_CTRL_EN);
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    if ((mask & FPGA_BRIDGE_LWSOC2FPGA) != 0U)
++    {
++        rc = s2f_bridge_enable(FPGA_BRIDGE_LWSOC2FPGA, HDSK_LWSOC2FPGA,
++                               SYSMGR_LWSOC2FPGA_CTRL_EN);
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    if ((mask & FPGA_BRIDGE_FPGA2SOC) != 0U)
++    {
++        reg_setbits(RSTMGR_HDSKEN, HDSKEN_FPGAHSEN | HDSKEN_F2S_FLUSH);
++        rc = f2s_bridge_enable();
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    return ret;
++}
++
++static int s2f_bridge_disable(uint32_t brgmodrst_bit, uint32_t hdsk_bit,
++                              uint32_t sysmgr_bit)
++{
++    int ret;
++
++    if ((RD_REG32(RSTMGR_BRGMODRST) & brgmodrst_bit) != 0U)
++    {
++        return 0;
++    }
++
++    reg_clrbits(SYSMGR_FPGA_BRIDGE_CTRL, sysmgr_bit);
++
++    reg_setbits(RSTMGR_HDSKREQ, hdsk_bit);
++    ret = bridge_poll(RSTMGR_HDSKACK, hdsk_bit, hdsk_bit, 300U);
++
++    reg_setbits(RSTMGR_BRGMODRST, brgmodrst_bit);
++    bridge_delay_ms(1U);
++
++    reg_clrbits(RSTMGR_HDSKREQ, hdsk_bit);
++    reg_setbits(RSTMGR_HDSKACK, hdsk_bit);
++
++    return ret;
++}
++
++int platform_fpga_bridge_disable(uint32_t mask)
++{
++    int ret = 0;
++    int rc;
++
++    if ((mask & ~(FPGA_BRIDGE_SOC2FPGA | FPGA_BRIDGE_LWSOC2FPGA |
++                  FPGA_BRIDGE_FPGA2SOC)) != 0U)
++    {
++        return -EINVAL;
++    }
++
++    if ((mask & FPGA_BRIDGE_SOC2FPGA) != 0U)
++    {
++        rc = s2f_bridge_disable(FPGA_BRIDGE_SOC2FPGA, HDSK_SOC2FPGA,
++                                SYSMGR_SOC2FPGA_CTRL_EN);
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    if ((mask & FPGA_BRIDGE_LWSOC2FPGA) != 0U)
++    {
++        rc = s2f_bridge_disable(FPGA_BRIDGE_LWSOC2FPGA, HDSK_LWSOC2FPGA,
++                                SYSMGR_LWSOC2FPGA_CTRL_EN);
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    if ((mask & FPGA_BRIDGE_FPGA2SOC) != 0U)
++    {
++        reg_clrbits(SYSMGR_F2S_BRIDGE_CTRL, SYSMGR_F2S_CTRL_EN);
++        reg_setbits(RSTMGR_HDSKREQ, HDSK_FPGAHS);
++        rc = bridge_poll(RSTMGR_HDSKACK, HDSK_FPGAHS, HDSK_FPGAHS, 1000U);
++        reg_setbits(RSTMGR_BRGMODRST, FPGA_BRIDGE_FPGA2SOC);
++        reg_clrbits(RSTMGR_HDSKREQ, HDSK_FPGAHS);
++        reg_setbits(RSTMGR_HDSKACK, HDSK_FPGAHS);
++        if (rc != 0)
++        {
++            ret = rc;
++        }
++    }
++
++    return ret;
++}
++
++uint32_t platform_fpga_bridge_get_enabled(void)
++{
++    uint32_t held = RD_REG32(RSTMGR_BRGMODRST);
++
++    return (~held) & (FPGA_BRIDGE_SOC2FPGA | FPGA_BRIDGE_LWSOC2FPGA |
++                      FPGA_BRIDGE_FPGA2SOC | FPGA_BRIDGE_F2SDRAM0);
++}
++
++const char *platform_fpga_bridge_name(uint32_t bridge)
++{
++    switch (bridge)
++    {
++    case FPGA_BRIDGE_SOC2FPGA:
++        return "h2f";
++    case FPGA_BRIDGE_LWSOC2FPGA:
++        return "lwh2f";
++    case FPGA_BRIDGE_FPGA2SOC:
++        return "f2h";
++    case FPGA_BRIDGE_F2SDRAM0:
++        return "f2sdram";
++    default:
++        return "unknown";
++    }
++}
++
++int platform_fpga_bridge_init(uint32_t mask)
++{
++    platform_fpga_bridge_firewall_open();
++    platform_fpga_bridge_ccu_open();
++
++    return platform_fpga_bridge_enable(mask);
++}
+diff --git a/platform/agilex5/include/fpga_bridge_plat.h b/platform/agilex5/include/fpga_bridge_plat.h
+new file mode 100644
+index 0000000..c0b6059
+--- /dev/null
++++ b/platform/agilex5/include/fpga_bridge_plat.h
+@@ -0,0 +1,46 @@
++/*
++ * SPDX-FileCopyrightText: Copyright (C) 2026 Altera Corporation
++ *
++ * SPDX-License-Identifier: MIT-0
++ */
++
++#ifndef FPGA_BRIDGE_PLAT_H
++#define FPGA_BRIDGE_PLAT_H
++
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++#define FPGA_BRIDGE_SOC2FPGA        (1U << 0)
++#define FPGA_BRIDGE_LWSOC2FPGA      (1U << 1)
++#define FPGA_BRIDGE_FPGA2SOC        (1U << 2)
++#define FPGA_BRIDGE_F2SDRAM0        (1U << 3)
++
++#define FPGA_BRIDGE_HPS_TO_FPGA     (FPGA_BRIDGE_SOC2FPGA | FPGA_BRIDGE_LWSOC2FPGA)
++
++#define FPGA_LWH2F_WINDOW_BASE      0x20000000UL
++#define FPGA_LWH2F_WINDOW_SIZE      0x00200000UL
++#define FPGA_H2F_WINDOW_BASE        0x40000000UL
++#define FPGA_H2F_WINDOW_SIZE        0x40000000UL
++
++int platform_fpga_bridge_init(uint32_t mask);
++
++void platform_fpga_bridge_firewall_open(void);
++
++void platform_fpga_bridge_ccu_open(void);
++
++int platform_fpga_bridge_enable(uint32_t mask);
++
++int platform_fpga_bridge_disable(uint32_t mask);
++
++uint32_t platform_fpga_bridge_get_enabled(void);
++
++const char *platform_fpga_bridge_name(uint32_t bridge);
++
++#ifdef __cplusplus
++}
++#endif
++
++#endif /* FPGA_BRIDGE_PLAT_H */
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index 6ecf61e..c329c29 100755
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -9,6 +9,7 @@ add_library(bm_app STATIC
+ 	../lib/lib_parse.c
+ 	../lib/cache.c
+ 	../lib/cache_maintenance.S
++	../lib/lib_fault_probe.S
+ )
+ 
+ # Export include dir(s) for headers under src/
+diff --git a/src/vectors.S b/src/vectors.S
+index 342840b..c3b3e2a 100755
+--- a/src/vectors.S
++++ b/src/vectors.S
+@@ -114,5 +114,38 @@ irq_wrapper:
+     eret
+ 
+ unhandled_exception:
++    adrp    x0, bm_fault_probe_active
++    add     x0, x0, :lo12:bm_fault_probe_active
++    ldr     w1, [x0]
++    cbz     w1, .Lfault_park
++    str     wzr, [x0]
++
++    adrp    x0, bm_fault_probe_taken
++    add     x0, x0, :lo12:bm_fault_probe_taken
++    mov     w1, #1
++    str     w1, [x0]
++
++    adrp    x0, bm_fault_probe_resume
++    add     x0, x0, :lo12:bm_fault_probe_resume
++    ldr     x2, [x0]
++    dsb     sy
++
++    mrs     x3, CurrentEL
++    cmp     x3, #0xC
++    b.eq    .Lfault_ret_el3
++    cmp     x3, #0x8
++    b.eq    .Lfault_ret_el2
++    msr     elr_el1, x2
++    b       .Lfault_eret
++.Lfault_ret_el3:
++    msr     elr_el3, x2
++    b       .Lfault_eret
++.Lfault_ret_el2:
++    msr     elr_el2, x2
++.Lfault_eret:
++    isb
++    eret
++
++.Lfault_park:
+     wfe
+-    b unhandled_exception
+\ No newline at end of file
++    b       .Lfault_park
+\ No newline at end of file

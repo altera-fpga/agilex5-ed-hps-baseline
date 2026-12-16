@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+config CUSTOM_LIB
+	bool "Sample out-of-tree custom library"
+	default y
+	help
+	  Build lib/custom_lib/ and expose custom_lib_compute() via
+	  include/app/lib/custom_lib.h.

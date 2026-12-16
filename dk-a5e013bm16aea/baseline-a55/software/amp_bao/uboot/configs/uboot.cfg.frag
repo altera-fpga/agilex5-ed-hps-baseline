@@ -6,7 +6,7 @@
 #   1. fatload boot.scr from FAT partition 1
 #   2. source ${loadaddr}
 #
-# socfpga_v2026.07 Agilex5 defconfig enables CONFIG_BOOTSCR_FIT_SIGNATURE=y
+# socfpga_v2026.10 Agilex5 defconfig enables CONFIG_BOOTSCR_FIT_SIGNATURE=y
 # (ES-14537). amp_bao overrides that below and builds a legacy
 # `mkimage -T script` boot.scr — no FIT signature and no pubkey embed.
 #

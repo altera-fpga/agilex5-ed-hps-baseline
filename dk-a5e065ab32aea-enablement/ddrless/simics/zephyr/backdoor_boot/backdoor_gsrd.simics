@@ -1,0 +1,23 @@
+# Boot images
+$fsbl_image_filename = "bl2.bin"
+$bl31_image_filename = "bl31.bin"
+$zephyr_image_filename = "zephyr.elf"
+
+# 4-core FreeRTOS boot
+$hps_boot_core = 0
+$hps_core0_1_power_on = TRUE
+$hps_core2_power_on = TRUE
+$hps_core3_power_on = TRUE
+
+# Disable unused storage / network peripherals
+$create_hps_sd_card = FALSE
+$create_hps_mmc = FALSE
+$create_hps_eth0_network = FALSE
+$create_hps_serial0_console = TRUE
+$create_hps_serial1_console = FALSE
+
+run-script "targets/agilex5e-universal/agilex5e-universal.simics"
+
+local $hps = system.board.fpga.soc_inst.hps_subsys.agilex_hps
+$hps.phys_mem.load-file filename = $bl31_image_filename offset = 0x00010000
+$hps.core[0].load-binary -pa filename = $zephyr_image_filename

@@ -37,15 +37,20 @@ if [[ "$COMMAND" != "clean" ]]; then
 fi
 
 # ============================
+# Paths: scenarios live under this script dir; Simics project deploys one level up
+# ============================
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SIMICS_PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# ============================
 # Clean command
 # ============================
 if [[ "$COMMAND" == "clean" ]]; then
-    echo "[INFO] Cleaning Simics project files..."
+    echo "[INFO] Cleaning Simics project files in $SIMICS_PROJECT_DIR ..."
 
-    # Remove project files
+    # Remove project files from the shared Simics project directory
     (
-        PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-        cd "$PROJECT_ROOT" || { echo "[ERROR] Cannot cd to project root: $PROJECT_ROOT"; exit 1; }
+        cd "$SIMICS_PROJECT_DIR" || { echo "[ERROR] Cannot cd to Simics project dir: $SIMICS_PROJECT_DIR"; exit 1; }
         rm -rf \
             .modcache \
             .project-properties \
@@ -184,38 +189,42 @@ elif [[ "$BOOTMODE" == "qspi" ]]; then
 fi
 
 # ============================
-# Deploy & Build Simics project
+# Deploy & Build Simics project (shared under simics/)
 # ============================
-echo "[INFO] Checking for existing Simics project..."
+echo "[INFO] Checking for existing Simics project in $SIMICS_PROJECT_DIR ..."
 SIMICS_TARGET="targets/agilex5e-universal/agilex5e-universal.simics"
 SIMICS_BINARY="./simics"
 
-if find modules -type f \( -name "Makefile" -o -name "*.py" \) | grep -q . && [[ -f "$SIMICS_TARGET" && -f "$SIMICS_BINARY" ]]; then
+(
+    cd "$SIMICS_PROJECT_DIR" || { echo "[ERROR] Cannot cd to Simics project dir: $SIMICS_PROJECT_DIR"; exit 1; }
+
+    if find modules -type f \( -name "Makefile" -o -name "*.py" \) 2>/dev/null | grep -q . && [[ -f "$SIMICS_TARGET" && -f "$SIMICS_BINARY" ]]; then
         echo "[INFO] Existing Simics project and binary detected. Skipping deploy and build."
-else
-    echo "[INFO] Simics project or binary missing. Deploying and building..."
-    simics_intelfpga_cli --deploy agilex5e-universal
-    make
-fi
-
-# ============================
-# Patch Simics scenario for NAND boot: connect eth0 instead of eth2
-# ============================
-if [[ "$BOOTMODE" == "nand" ]]; then
-    SIMICS_UNIVERSAL="targets/agilex5e-universal/agilex5e-universal.simics"
-    if [[ -f "$SIMICS_UNIVERSAL" ]]; then
-        echo "[INFO] Patching $SIMICS_UNIVERSAL to connect eth0 instead of eth2..."
-        sed -i \
-            -e '/^\s*# Connect HPS eth2 to Ethernet Switch$/ {N; s/^\s*# Connect HPS eth2 to Ethernet Switch\n\s*connect (\$eth_switch.get-free-connector) \$system.board.eth2/\# Connect HPS eth0 to Ethernet Switch\n    connect (\$eth_switch.get-free-connector) \$system.board.eth0/; }' \
-            "$SIMICS_UNIVERSAL"
-        echo "[INFO] Patch applied."
     else
-        echo "[WARN] $SIMICS_UNIVERSAL not found, skipping eth patch."
+        echo "[INFO] Simics project or binary missing. Deploying and building..."
+        simics_alterafpga_cli --deploy agilex5e-universal
+        make
     fi
-fi
 
-# ============================
-# Launch simulation
-# ============================
-echo "[INFO] Starting Simics simulation with scenario $SIMICS_SCENARIO ..."
-./simics "$SIMICS_SCENARIO"
+    # ============================
+    # Patch Simics scenario for NAND boot: connect eth0 instead of eth2
+    # ============================
+    if [[ "$BOOTMODE" == "nand" ]]; then
+        SIMICS_UNIVERSAL="targets/agilex5e-universal/agilex5e-universal.simics"
+        if [[ -f "$SIMICS_UNIVERSAL" ]]; then
+            echo "[INFO] Patching $SIMICS_UNIVERSAL to connect eth0 instead of eth2..."
+            sed -i \
+                -e '/^\s*# Connect HPS eth2 to Ethernet Switch$/ {N; s/^\s*# Connect HPS eth2 to Ethernet Switch\n\s*connect (\$eth_switch.get-free-connector) \$system.board.eth2/\# Connect HPS eth0 to Ethernet Switch\n    connect (\$eth_switch.get-free-connector) \$system.board.eth0/; }' \
+                "$SIMICS_UNIVERSAL"
+            echo "[INFO] Patch applied."
+        else
+            echo "[WARN] $SIMICS_UNIVERSAL not found, skipping eth patch."
+        fi
+    fi
+
+    # ============================
+    # Launch simulation
+    # ============================
+    echo "[INFO] Starting Simics simulation with scenario $SCRIPT_DIR/$SIMICS_SCENARIO ..."
+    ./simics "$SCRIPT_DIR/$SIMICS_SCENARIO"
+)

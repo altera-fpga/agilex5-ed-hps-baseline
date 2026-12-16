@@ -10,7 +10,7 @@ SRC_URI = " \
         file://expand-root-partition \
 "
 
-RDEPENDS:${PN} = "docker bash coreutils"
+RDEPENDS:${PN} = "docker bash coreutils parted e2fsprogs-resize2fs"
 
 # Build host: python3 runs download-frozen-image.py (stdlib json/urllib only)
 DOCKER_DOWNLOAD_SCRIPT ??= "${UNPACKDIR}/download-frozen-image.py"
@@ -81,6 +81,41 @@ def docker_parse_lists (d):
 
     return slots
 
+def docker_tar_repo_tag(tar_path):
+    import json
+    import tarfile
+
+    def tar_member(names, basename):
+        for name in names:
+            if name.lstrip("./") == basename:
+                return name
+        return None
+
+    tags = []
+    with tarfile.open(tar_path, "r:*") as tf:
+        names = tf.getnames()
+        manifest = tar_member(names, "manifest.json")
+        if manifest:
+            raw = tf.extractfile(manifest).read().decode("utf-8")
+            for entry in json.loads(raw):
+                for tag in entry.get("RepoTags") or []:
+                    if tag:
+                        tags.append(tag)
+        else:
+            repos = tar_member(names, "repositories")
+            if repos:
+                raw = tf.extractfile(repos).read().decode("utf-8")
+                for repo, tag_map in json.loads(raw).items():
+                    for tag in tag_map:
+                        tags.append("%s:%s" % (repo, tag))
+
+    if not tags:
+        bb.note("No RepoTags in %s; unable to infer image reference from tarball" % tar_path)
+        return ""
+    if len(tags) > 1:
+        bb.note("Multiple RepoTags in %s, using %s" % (tar_path, tags[0]))
+    return tags[0]
+
 python do_fetch_images () {
     import os
     import re
@@ -99,43 +134,6 @@ python do_fetch_images () {
         if len(path) > 2 and path[0] == "/" and path[2] == ":":
             path = path[1:]
         return path
-
-    def docker_read_tar_repo_tag ():
-        import json
-        import tarfile
-
-        def tar_member(names, basename):
-            for name in names:
-                if name.lstrip("./") == basename:
-                    return name
-            return None
-
-        tar_path = d.getVar("DOCKER_TAR_PATH")
-        tags = []
-
-        with tarfile.open(tar_path, "r:*") as tf:
-            names = tf.getnames()
-            manifest = tar_member(names, "manifest.json")
-            if manifest:
-                raw = tf.extractfile(manifest).read().decode("utf-8")
-                for entry in json.loads(raw):
-                    for tag in entry.get("RepoTags") or []:
-                        if tag:
-                            tags.append(tag)
-            else:
-                repos = tar_member(names, "repositories")
-                if repos:
-                    raw = tf.extractfile(repos).read().decode("utf-8")
-                    for repo, tag_map in json.loads(raw).items():
-                        for tag in tag_map:
-                            tags.append("%s:%s" % (repo, tag))
-
-        if not tags:
-            bb.note("No RepoTags in %s; unable to infer image reference from tarball" % tar_path)
-            return ""
-        if len(tags) > 1:
-            bb.note("Multiple RepoTags in %s, using %s" % (tar_path, tags[0]))
-        return tags[0]
 
     def normalize_ref(image):
         if image.startswith("docker://"):
@@ -325,8 +323,7 @@ python do_fetch_images () {
                     "failed to copy local image from %s: %s" % (src, exc),
                 )
                 continue
-            d.setVar("DOCKER_TAR_PATH", dest)
-            repoTag = docker_read_tar_repo_tag()
+            repoTag = docker_tar_repo_tag(dest)
             if not repoTag:
                 record_fetch_failure(
                     slot,
@@ -482,21 +479,22 @@ do_fetch_images[dirs] = "${WORKDIR}/${DOCKER_IMAGE_SUBDIR} ${WORKDIR}/frozen-slo
 # frozen slot paths must match DOCKER_SLOT_MAX (currently 4)
 do_fetch_images[network] = '1'
 do_fetch_images[vardepsexclude] = "BB_ORIGENV"
-addtask fetch_images after do_apply_override before do_write_boot_script
+addtask fetch_images after do_unpack before do_write_boot_script
 
-# Log override application before image fetch / boot-script generation
-python do_apply_override () {
+# Apply the build-host override file at parse time. Variable changes made
+# inside a task do not propagate to later tasks.
+python () {
     import os
     import re
 
-    # Start with initial Defaults, already filled in by bitbake
-    # The weak assignments above get overridden by environment-exported values.
-    # And now the override file values take priority.
+    # Defaults are already filled in by bitbake. Environment-exported values
+    # override those weak defaults, and this file takes priority over both.
     path = d.getVar("DOCKER_IMAGES_OVERRIDE_FILE")
+    if path:
+        bb.parse.mark_dependency(d, path)
     if not path or not os.path.isfile(path):
         bb.note("No Docker override file at %s" % path)
         return
-
     allowed = {
         "DOCKER_LIST_IMAGES",
         "DOCKER_LIST_RUN_ARGS",
@@ -522,16 +520,14 @@ python do_apply_override () {
             if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
                 value = value[1:-1]
 
+            previous = d.getVar(key)
             d.setVar(key, value)
-            bb.note("Override %s from %s" % (key, path))
+            bb.plain("docker-container-support: %s overridden from %s (previous: %s)" % (key, path, previous))
 }
-addtask do_apply_override after do_unpack before do_fetch_images
 
 python do_write_boot_script () {
     import os
     import textwrap
-    import subprocess
-    import shutil
 
     def docker_args_has_image_ref ():
         args = (d.getVar("DOCKER_RUN_FLAGS") or "").strip()
@@ -580,26 +576,25 @@ python do_write_boot_script () {
             continue
 
         tar_path = os.path.join(datadir, image_subdir, slot["tar_name"])
-        tarcmdPath = shutil.which("tar")
-        sedcmdPath = shutil.which("sed")
-        if not tarcmdPath or not sedcmdPath:
-            bb.warn("tar or sed not found in PATH; skipping image")
-            continue
-
-        sed_expression = "'s/.*RepoTags\":.*\[.*\"(.*)\".*\],.*/\\1/g'"
-        imagenameIdCmd = "%s xf %s ./manifest.json -O | %s -zE %s" % (tarcmdPath, fetched_tar, sedcmdPath, sed_expression)
-
-        returnResult = subprocess.run(imagenameIdCmd, shell=True, capture_output=True, text=True)
-        imagenameId = returnResult.stdout.strip() if returnResult.returncode == 0 else ""
+        try:
+            imagenameId = docker_tar_repo_tag(fetched_tar)
+            if imagenameId:
+                d.setVar("DOCKER_RUN_REF_%d" % slot["index"], imagenameId)
+        except Exception as exc:
+            bb.warn(
+                "Unable to read image reference for slot %d (%s) in %s: %s"
+                % (slot["index"], image, fetched_tar, exc)
+            )
+            imagenameId = ""
         if not imagenameId:
-            # Fallback for archives without manifest.json (e.g. schemaVersion=1 frozen images)
+            # Fallback for archives without RepoTags (e.g. schemaVersion=1 frozen images)
             imagenameId = (d.getVar("DOCKER_RUN_REF_%d" % slot["index"]) or "").strip()
-            if not imagenameId:
-                bb.warn(
-                    "Unable to determine image name/id for slot %d (%s) in %s (manifest rc=%d); skipping"
-                    % (slot["index"], image, fetched_tar, returnResult.returncode)
-                )
-                continue
+        if not imagenameId:
+            bb.warn(
+                "Unable to determine image name/id for slot %d (%s) in %s; skipping"
+                % (slot["index"], image, fetched_tar)
+            )
+            continue
 
         bb.note("Image in slot %d (%s) at %s imagenameId: %s" % (slot["index"], image, fetched_tar, imagenameId))
         load_lines.append('if [ -f "%s" ]; then' % tar_path)

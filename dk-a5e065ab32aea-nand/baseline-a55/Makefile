@@ -102,7 +102,6 @@ ALL_INSTALL_TARGETS += $(addsuffix -install,$(strip $(1)))
 $(strip $(1))-prep : output_files/prep-$(strip $(1)).done
 
 $(strip $(1))-qsys-ip-file-upgrade: pre-prep
-	$(MAKE) --no-print-directory ip-upgrade-helper
 	quartus_sh --ip_upgrade $(PROJECT_NAME) -revision $(strip $(1)) -mode all
 
 $(strip $(1))-ip-upgrade: pre-prep | output_files
@@ -114,8 +113,7 @@ $(strip $(1))-generate-design :
 
 $(strip $(1))-package-design : $(INSTALL_ROOT_DESIGNS)/$(ARCHIVE_NAME).zip
 
-$(strip $(1))-build : output_files/$(strip $(1)).sof output_files/$(strip $(1)).core.rbf
-
+$(strip $(1))-build : output_files/$(strip $(1)).sof
 $(strip $(1))-build-sw :
 
 $(strip $(1))-test : $(strip $(1))-build
@@ -124,9 +122,8 @@ $(strip $(1))-install-sw: | $(INSTALL_ROOT_BINARIES)
 
 $(strip $(1))-install: $(strip $(1))-install-sof $(strip $(1))-install-rpt $(strip $(1))-install-sw
 
-$(strip $(1))-install-sof : output_files/$(strip $(1)).sof output_files/$(strip $(1)).core.rbf | $(INSTALL_ROOT_BINARIES)
+$(strip $(1))-install-sof : output_files/$(strip $(1)).sof | $(INSTALL_ROOT_BINARIES)
 	cp output_files/$(strip $(1)).sof $(INSTALL_ROOT_BINARIES)/$(strip $(1)).sof
-	cp output_files/$(strip $(1)).core.rbf $(INSTALL_ROOT_BINARIES)/$(strip $(1)).core.rbf
 
 $(strip $(1))-install-rpt: output_files/$(strip $(1))-install-rpt.done
 
@@ -141,6 +138,7 @@ endef
 $(foreach revision,$(REVISION_NAMES),$(eval $(call create_targets_on_revisions,$(revision))))
 
 -include $(THIS_MK_DIR)/swbuild_config.mk
+
 
 # SW targets:
 define create_sw_targets_on_projects
@@ -157,23 +155,7 @@ software-$(1)-clean-sw:
 
 clean-sw: software-$(1)-clean-sw
 
-.PHONY: software-$(1)-build-sw
-software-$(1)-build-sw: $(if $(filter $(1),ryo_linux_sd baremetal_qspi),,output_files/$(strip $(2)).sof output_files/$(strip $(2)).core.rbf)
-	$$(MAKE) --no-print-directory -f software/$(1).mk \
-		REVISION=$(strip $(2)) \
-		INSTALL_ROOT_BINARIES=$$(INSTALL_ROOT_BINARIES) \
-		INSTALL_ROOT_ARTIFACTS=$$(INSTALL_ROOT_ARTIFACTS) \
-		RESTORE_INSTALL=$$(RESTORE_INSTALL) \
-		build-sw
-
-.PHONY: software-$(1)-install-sw
-software-$(1)-install-sw: $(if $(filter $(1),ryo_linux_sd baremetal_qspi),,output_files/$(strip $(2)).sof output_files/$(strip $(2)).core.rbf) | $$(INSTALL_ROOT_BINARIES) $$(INSTALL_ROOT_ARTIFACTS)
-	$$(MAKE) --no-print-directory -f software/$(1).mk \
-		REVISION=$(strip $(2)) \
-		INSTALL_ROOT_BINARIES=$$(INSTALL_ROOT_BINARIES) \
-		INSTALL_ROOT_ARTIFACTS=$$(INSTALL_ROOT_ARTIFACTS) \
-		RESTORE_INSTALL=$$(RESTORE_INSTALL) \
-		install-sw
+$(call create_sw_build_install_targets,$(1),$(2))
 endef
 
 # Create on all SW project
@@ -193,8 +175,12 @@ output_files/pre-prep.done: | output_files
 
 output_files/prep-%.done: output_files/pre-prep.done | output_files
 	chmod a-w $(PROJECT_NAME).qpf
+ifeq ($(SIM_ENABLED),1)
 	flock --verbose output_files/ipgenerate.lock quartus_ipgenerate $(PROJECT_NAME) -c $* --simulation=verilog --synthesis=verilog --simulator=modelsim,vcsmx,riviera,xcelium --clear_ip_generation_dirs |& tee output_files/$*.ipgen.rpt
 	ip-setup-simulation --quartus-project=$(PROJECT_NAME) --revision=$* --output-directory=sim_setup_$* --simulator=modelsim,vcsmx,riviera,xcelium |& tee -a output_files/$*.ipgen.rpt
+else
+	flock --verbose output_files/ipgenerate.lock quartus_ipgenerate $(PROJECT_NAME) -c $* --synthesis=verilog --clear_ip_generation_dirs |& tee output_files/$*.ipgen.rpt
+endif
 	touch $@
 
 .PHONY: pre-prep
@@ -235,16 +221,10 @@ ifneq ($(USE_ELAB_ONLY_FLOW),1)
 	quartus_sh --flow compile $(PROJECT_NAME) -c $*
 	quartus_asm $(PROJECT_NAME) -c $*
 	quartus_pow $(PROJECT_NAME) -c $*
-	mv $*.qpta output_files/$*.qpta
+	@[ -f $*.qpta ] && mv $*.qpta output_files/$*.qpta || true
 	@test -f $@ && echo "$@ found after compile flow!" || (echo "Error: $@ not found after compile flow!" && exit 1)
 else
 	quartus_syn $(PROJECT_NAME) -c $* --quick_elab
-	touch $@
-endif
-output_files/%.core.rbf: output_files/%.sof
-ifneq ($(USE_ELAB_ONLY_FLOW),1)
-	quartus_pfg -c $< $@ -o hps=ON -o hps_core_only=ON
-else
 	touch $@
 endif
 else
@@ -253,10 +233,6 @@ output_files/%.sof: $(INSTALL_ROOT_BINARIES)/%.sof
 	cp $< $@
 	@test -f $@ && echo "$@ found after restore!" || (echo "Error: $@ not found after restore!" && exit 1)
 
-output_files/%.core.rbf: $(INSTALL_ROOT_BINARIES)/%.core.rbf
-	mkdir -p $(dir $@)
-	cp $< $@
-	@test -f $@ && echo "$@ found after restore!" || (echo "Error: $@ not found after restore!" && exit 1)
 endif
 
 # Clean all files
@@ -294,12 +270,6 @@ install : $(ALL_INSTALL_TARGETS)
 print-targets:
 	$(info $(ALL_TARGET_STEM_NAMES))
 
-# Run qsys-script only when a top-level Qsys system exists (VDS-only designs omit *_top.qsys)
-ip-upgrade-helper:
-ifneq ($(wildcard *_top.qsys),)
-	qsys-script --qpf=$(PROJECT_NAME) --script=qsys_update.tcl --system-file=$(wildcard *_top.qsys) --search-path="custom_ip/**/*, $$"
-endif
-
 ###############################################################################
 #                           SW Build Targets
 ###############################################################################
@@ -327,7 +297,7 @@ print-sw-targets:
 ###############################################################################
 .PHONY: help
 help:
-	$(info GHRD Build)
+	$(info Build)
 	$(info    Project Directory         : $(PROJECT_DIR_ABS))
 	$(info    Prep Targets              : $(ALL_PREP_TARGETS))
 	$(info    Build Targets             : $(ALL_BUILD_TARGETS))

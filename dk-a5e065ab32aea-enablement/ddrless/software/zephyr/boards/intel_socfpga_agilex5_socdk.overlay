@@ -1,0 +1,21 @@
+/*
+ * OCRAM boot overlay for Agilex5 ddrless design.
+ * Zephyr code/data lives in HPS OCRAM alongside ATF BL2/BL31.
+ *
+ * OCRAM layout:
+ *   BL2:    0x00000000 - 0x0000FFFF  (64 KB)
+ *   BL31:   0x00010000 - 0x0002FFFF  (128 KB)
+ *   Zephyr: 0x00030000 - 0x0007CFFF  (308 KB)
+ */
+/ {
+	chosen {
+		zephyr,sram = &ocram_bl33;
+	};
+};
+
+/ {
+	ocram_bl33: memory@30000 {
+		device_type = "memory";
+		reg = <0x00030000 0x0004D000>; /* 308 KB */
+	};
+};

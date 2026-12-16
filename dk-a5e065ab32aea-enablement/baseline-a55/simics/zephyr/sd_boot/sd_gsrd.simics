@@ -1,0 +1,11 @@
+# Zephyr SD boot — paths updated by runsimics.sh
+local $board_name = "system.board.fpga"
+$create_hps_serial0_console = TRUE
+$create_hps_sd_card = TRUE
+$create_hps_mmc = FALSE
+$sd_image_filename = "sdcard.img"
+$fsbl_image_filename = "bl2.bin"
+$hps_boot_core = 0
+$stepping = "B0"
+run-command-file "targets/agilex5e-universal/agilex5e-universal.simics"
+system.board.fpga.soc_inst.hps_subsys.agilex_hps.console0.con.tcp->port = 1234

@@ -634,10 +634,6 @@ build_linux_kernel() {
   cd $SCRIPT_DIR
   log "Step 6: Build Linux kernel + DTB + modules (OP-TEE enabled)"
   if [[ ! -d linux-socfpga ]]; then
-    mkdir -p /netbatch/$USER/git_tmp
-    export TMPDIR=/netbatch/$USER/git_tmp
-    export GIT_TMPDIR=/netbatch/$USER/git_tmp
-
     git -c pack.threads=1 clone --depth 1 --single-branch https://github.com/altera-fpga/linux-socfpga.git linux-socfpga
     cd linux-socfpga
     git am --reject $SCRIPT_DIR/patches/0001-arm64-agilex5-enable-optee-support-for-agilex5_linux.patch

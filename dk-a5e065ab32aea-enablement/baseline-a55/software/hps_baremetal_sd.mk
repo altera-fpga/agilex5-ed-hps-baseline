@@ -65,11 +65,10 @@ $(BAREMETAL_SRC_DIR)/$(BAREMETAL_OUT_NAME): \
 	@echo "--- Building HPS Baremetal Source (SD) ---"
 	cd $(BAREMETAL_SRC_DIR) && \
 		SOF_PATH=$(abspath $(BAREMETAL_SOF)) \
-		SOF_NAME=$(REVISION).sof \
 		HPS_DEBUG_SOF=$(abspath $(BAREMETAL_DEBUG_SOF)) \
 		./build.sh sd
 	cp -f $(BAREMETAL_BUILT_ELF) $@
-	@# SD image and SD FSBL SOF are optional (skipped when the SD tools/guestfish
+	@# SD image and SD FSBL SOF are optional (skipped when python3 or the SOF
 	@# are unavailable).
 	@if [ -f $(BAREMETAL_BUILT_SD) ]; then \
 		cp -f $(BAREMETAL_BUILT_SD) $(BAREMETAL_SRC_DIR)/$(BAREMETAL_SD_OUT_NAME); \
@@ -94,7 +93,7 @@ BAREMETAL_INSTALL_FSBL_SOF := \
 
 .PHONY: install-sw
 install-sw: $(BAREMETAL_INSTALL_ELF)
-	@# SD image / SD FSBL SOF are optional (built only when a SOF and the SD tools
+	@# SD image / SD FSBL SOF are optional (built only when a SOF and python3
 	@# are available); install each that is present so install-sw doesn't fail on
 	@# an ELF-only build.
 	@if [ -f $(BAREMETAL_SRC_DIR)/$(BAREMETAL_SD_OUT_NAME) ]; then \

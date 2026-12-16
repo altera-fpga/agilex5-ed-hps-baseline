@@ -1,0 +1,60 @@
+/*
+ * Design-specific (customer) DTS overlay for baseline-a55.
+ * 
+ * Applied via snippet -S baseline-a55 on top of Zephyr's upstream board DTS:
+ *   ../../zephyrproject/zephyr/boards/intel/socfpga/agilex5_socdk/intel_socfpga_agilex5_socdk.dts
+ * 
+ * Purpose: declare FPGA soft IP for this design address map.
+ * Nodes stay disabled until fabric soft IP is needed; set status = "okay"
+ * in this file when enabling them.
+ * 
+ * Update when the FPGA design changes.
+ */
+
+#include <zephyr/dt-bindings/interrupt-controller/arm-gic.h>
+
+/*
+ * FPGA bridge (SoC dtsi: fpga0: bridges). Identity ranges so soft-IP
+ * registers stay at their HPS address-map offsets.
+ */
+&fpga0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <1>;
+	ranges;
+
+	fpga_sysid0: sysid@20010000 {
+		compatible = "altr,sysid-1.0";
+		reg = <0x20010000 0x8>;
+		status = "disabled";
+	};
+
+	fpga_pio_button0: button_pio: gpio@20010060 {
+		compatible = "altr,pio-1.0";
+		reg = <0x20010060 0x10>;
+		direction = "input";
+		interrupt-parent = <&gic>;
+		interrupts = <GIC_SPI 17 IRQ_TYPE_LEVEL IRQ_DEFAULT_PRIORITY>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		status = "disabled";
+	};
+
+	fpga_pio_dipsw: dipsw_pio: gpio@20010070 {
+		compatible = "altr,pio-1.0";
+		reg = <0x20010070 0x10>;
+		direction = "input";
+		gpio-controller;
+		#gpio-cells = <2>;
+		status = "disabled";
+	};
+
+	fpga_pio_led0: led_pio: gpio@20010080 {
+		compatible = "altr,pio-1.0";
+		reg = <0x20010080 0x10>;
+		direction = "output";
+		gpio-controller;
+		#gpio-cells = <2>;
+		status = "disabled";
+	};
+};

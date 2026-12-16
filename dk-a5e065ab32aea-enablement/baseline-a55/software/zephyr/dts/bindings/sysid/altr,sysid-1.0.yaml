@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Altera Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Altera System ID soft IP (Platform Designer).
+
+  Holds a unique 32-bit id and a 32-bit buildtime (design generation Unix
+  epoch).
+
+compatible: "altr,sysid-1.0"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

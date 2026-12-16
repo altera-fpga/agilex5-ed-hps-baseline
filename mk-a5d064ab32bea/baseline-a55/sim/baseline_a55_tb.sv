@@ -31,9 +31,9 @@ module testbench ();
 
     // DUT signals
     logic fpga_reset_n;
-    wire [1-1:0] fpga_led_pio;
+    wire fpga_led_pio;
     wire [2-1:0] fpga_dipsw_pio = '0;
-    wire [1-1:0] fpga_button_pio = '0;
+    wire fpga_button_pio = '0;
 
     // Test flag
     bit h2f_pass = 1;
@@ -224,7 +224,7 @@ module testbench ();
     // Testbench tasks
     //==================================================================================================
     task wait_for_nios_done();
-        //print(VERBOSITY_INFO, "Waiting for Nios Done");
+        //$display(VERBOSITY_INFO, "Waiting for Nios Done");
         fork : wait_watched
             begin
                 while (dut.nios_done != 1'b1) begin
@@ -232,17 +232,17 @@ module testbench ();
                 end
             end
             begin
-                #100ms;
-                //print(VERBOSITY_FAILURE, "Nios Done not received");
+                #4ms;
+                //$display(VERBOSITY_FAILURE, "Nios Done not received");
                 $fatal;
             end
         join_any
         disable wait_watched;
-        //print(VERBOSITY_INFO, "Nios Done received");
+        //$display(VERBOSITY_INFO, "Nios Done received");
     endtask
 
     task wait_for_nios_start();
-        //print(VERBOSITY_INFO, "Waiting for Nios Start");
+        //$display(VERBOSITY_INFO, "Waiting for Nios Start");
         fork : wait_watched
             begin
                 while (dut.nios_start != 1'b1) begin
@@ -250,13 +250,13 @@ module testbench ();
                 end
             end
             begin
-                #10ms;
-                //print(VERBOSITY_FAILURE, "Nios Start not received");
+                #2ms;
+                //$display(VERBOSITY_FAILURE, "Nios Start not received");
                 $fatal;
             end
         join_any
         disable wait_watched;
-        //print(VERBOSITY_INFO, "Nios Start received");
+        //$display(VERBOSITY_INFO, "Nios Start received");
     endtask
 
     //==================================================================================================
@@ -279,7 +279,7 @@ module testbench ();
 
     // Crete a simulation watchdog to avoid infinite simulation runs
     initial begin
-        #40000000ns;
+        #10000000ns;
         $display("Test Timeout...");
         $display("Baseline Simulation Test Failed!");
         $finish;

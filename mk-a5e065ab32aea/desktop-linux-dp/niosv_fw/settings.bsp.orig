@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <ns2:Settings xmlns:ns2="http://www.altera.com/embeddedsw/bsp/schema">
-    <Tool>PD-BSP</Tool>
+    <Tool>VDS-BSP</Tool>
     <BspType>hal2</BspType>
     <BspVersion>default</BspVersion>
     <BspGeneratedTimeStamp>Mar 5, 2026 9:51:15 PM</BspGeneratedTimeStamp>
     <BspGeneratedUnixTimeStamp>1772718675524</BspGeneratedUnixTimeStamp>
     <BspGeneratedLocation>./bsp</BspGeneratedLocation>
     <BspSettingsFile>settings.bsp</BspSettingsFile>
-    <QsysFile>../../niosv_subsys.qsys</QsysFile>
+    <SystemFile>../../src/vds/niosv_subsys/niosv_subsys.vds</SystemFile>
     <QuartusProjectFile>../../top.qpf</QuartusProjectFile>
     <SystemFileHash></SystemFileHash>
     <JdiFile>default</JdiFile>

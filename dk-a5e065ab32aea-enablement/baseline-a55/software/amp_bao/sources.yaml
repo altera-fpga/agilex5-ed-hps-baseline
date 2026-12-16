@@ -82,22 +82,22 @@ components:
   # ── Linux + bootloaders ────────────────────────────────────────────────────
   - name: linux
     url: https://github.com/altera-fpga/linux-socfpga
-    ref: QPDS26.3_REL_BASELINE_PR
-    ref_kind: branch
+    ref: QPDS26.3.1_REL_BASELINE_PR
+    ref_kind: tag
     dest: linux/src
     patches: linux/patches/6.18
 
   - name: atf
     url: https://github.com/altera-fpga/arm-trusted-firmware.git
-    ref: QPDS26.3_REL_BASELINE_PR
-    ref_kind: branch
+    ref: QPDS26.3.1_REL_BASELINE_PR
+    ref_kind: tag
     dest: atf/src
     patches: ""
 
   - name: u-boot
     url: https://github.com/altera-fpga/u-boot-socfpga.git
-    ref: QPDS26.3_REL_BASELINE_PR
-    ref_kind: branch
+    ref: QPDS26.3.1_REL_BASELINE_PR
+    ref_kind: tag
     dest: uboot/src
     patches: ""
 

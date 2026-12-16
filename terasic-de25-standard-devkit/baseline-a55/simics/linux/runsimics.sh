@@ -28,6 +28,12 @@ fi
 echo "[INFO] Binaries path: $BINARIES_PATH"
 
 # ============================
+# Paths: scenarios live under this script dir; Simics project deploys one level up
+# ============================
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SIMICS_PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+# ============================
 # Clean command
 # ============================
 if [[ "$COMMAND" == "clean" ]]; then
@@ -46,10 +52,9 @@ if [[ "$COMMAND" == "clean" ]]; then
             qspi_boot.rpd
     )
 
-    # Remove project files
+    # Remove project files from the shared Simics project directory
     (
-        PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-        cd "$PROJECT_ROOT" || { echo "[ERROR] Cannot cd to project root: $PROJECT_ROOT"; exit 1; }
+        cd "$SIMICS_PROJECT_DIR" || { echo "[ERROR] Cannot cd to Simics project dir: $SIMICS_PROJECT_DIR"; exit 1; }
         rm -rf \
             .modcache \
             .project-properties \
@@ -84,7 +89,7 @@ if [[ "$BOOTMODE" == "sdmmc" ]]; then
 
     # Define image file paths
     UBOOT_FILE="$BINARIES_PATH/u-boot-spl-dtb.bin"
-    SDMMC_IMAGE_FILE="$BINARIES_PATH/gsrd-console-image-agilex5e_de25.rootfs.wic"
+    SDMMC_IMAGE_FILE="$BINARIES_PATH/gsrd-console-image-agilex5e-de25.rootfs.wic"
 
     # Log setup
     echo "[INFO] Simics scenario: $SIMICS_SCENARIO"
@@ -149,23 +154,26 @@ elif [[ "$BOOTMODE" == "qspi" ]]; then
 fi
 
 # ============================
-# Deploy & Build Simics project
+# Deploy & Build Simics project (shared under simics/)
 # ============================
-echo "[INFO] Checking for existing Simics project..."
+echo "[INFO] Checking for existing Simics project in $SIMICS_PROJECT_DIR ..."
 SIMICS_TARGET="targets/agilex5e-universal/agilex5e-universal.simics"
 SIMICS_BINARY="./simics"
 
-if find modules -type f \( -name "Makefile" -o -name "*.py" \) | grep -q . && [[ -f "$SIMICS_TARGET" && -f "$SIMICS_BINARY" ]]; then
+(
+    cd "$SIMICS_PROJECT_DIR" || { echo "[ERROR] Cannot cd to Simics project dir: $SIMICS_PROJECT_DIR"; exit 1; }
+
+    if find modules -type f \( -name "Makefile" -o -name "*.py" \) 2>/dev/null | grep -q . && [[ -f "$SIMICS_TARGET" && -f "$SIMICS_BINARY" ]]; then
         echo "[INFO] Existing Simics project and binary detected. Skipping deploy and build."
-else
-    echo "[INFO] Simics project or binary missing. Deploying and building..."
-    simics_intelfpga_cli --deploy agilex5e-universal
-    make
-fi
+    else
+        echo "[INFO] Simics project or binary missing. Deploying and building..."
+        simics_alterafpga_cli --deploy agilex5e-universal
+        make
+    fi
 
-# ============================
-# Launch simulation
-# ============================
-echo "[INFO] Starting Simics simulation with scenario $SIMICS_SCENARIO ..."
-./simics "$SIMICS_SCENARIO"
-
+    # ============================
+    # Launch simulation
+    # ============================
+    echo "[INFO] Starting Simics simulation with scenario $SCRIPT_DIR/$SIMICS_SCENARIO ..."
+    ./simics "$SCRIPT_DIR/$SIMICS_SCENARIO"
+)

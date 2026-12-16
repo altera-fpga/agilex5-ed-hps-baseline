@@ -28,88 +28,114 @@ set_false_path -no_synchronizer -from [get_registers {*|u_clocks_and_resets|clks
 set_false_path -no_synchronizer -from [get_registers {*|u_fabric_subsys|rst_controller|r_sync_rst}] -to [get_registers {*u_fabric_subsys|u_niosv_subsys|rst_controller|alt_rst_sync_uq1|altera_reset_synchronizer_int_chain[1]}]
 
 ###############################################################################
-# TSN Config2 Timing Constraints                                              #
+# EMAC1 RGMII
+#
+# rgmii_timing.tcl creates the RGMII clocks, I/O delays and edge exceptions
+# from the array below. API and equations: RGMII_TIMING_SDC.md. From a Timing
+# Analyzer session after this SDC has been read:
+#   rgmii::report emac1_rgmii
+#
+# PHY:    Marvell 88E1512, datasheet MV-S107146-U0 Rev. G, section 4.10.2
+#   RX:   Table 174, PHY output skew with register 21_2.5 = 0 (RX delay off):
+#         tskew min -0.5 ns, max +0.5 ns at the PHY pins. This is the same
+#         pair as RGMII v2.0 section 3.3 Table 2 TskewT.
+#   TX:   Table 173, PHY input timing with register 21_2.4 = 1 (TX delay on):
+#         tsetup min -0.9 ns, thold min 2.7 ns at the PHY pins.
+#   The tables give one set of numbers and do not split 10/100/1000. Only
+#   1000 Mb/s is constrained; 10 and 100 are listed so their mux clocks are
+#   exclusive with the 1000 Mb/s TX clocks.
+# Mode:   RGMII internal delay off on RX, on at the PHY on TX. The Agilex 5
+#         HPS EMAC and GMII-to-RGMII adapter do not delay the clock, so the
+#         FPGA supplies the RX clock skew. The FPGA output delay chain cannot
+#         reach the TX skew, so the PHY adds it. The devicetree overlay sets
+#         phy-mode = "rgmii-txid", and the Marvell driver writes page 2
+#         register 21 with bit 5 (RX delay) = 0 and bit 4 (TX delay) = 1.
+#         There is no PHY register readback.
+# RXC:    fpga_rgmii_rx_clk directly clocks both the RX DDIO capture
+#         registers (converter rgmii_rx_clk_core) and the remaining RX
+#         fabric logic (converter rgmii_rx_clk). The library creates
+#         emac1_rx_1000 on that pin; it is the sole RX clock. The converter
+#         associates the rising DDIO half with the rising-edge RGMII bit
+#         (same_polarity_ddr).
+# TXC:    ddr_gpio_inst forwards the HPS EMAC1 TX clock onto fpga_rgmii_tx_clk.
+#         Its DDIO dataout pin is tx.clock_source_pin. The HPS boundary
+#         clock emac1_phy_txclk_o_hio is the 1000 Mb/s launch clock.
+# Board:  one flight-time slot per pin (board.<port>.delay_ns). No per-bit
+#         extraction exists yet, so every data pin, the control pins and both
+#         clock pins still carry the previous +/-0.02 ns budget. Replace each
+#         pair with the extracted flight time when it arrives. RX clock skew
+#         comes from INPUT_DELAY_CHAIN on fpga_rgmii_rx_clk in the QSF.
+# Margin: none. jtag.sdc, read after this file, derives clock uncertainty.
+#         No extra uncertainty is added here.
 ###############################################################################
+set rgmii_timing_library [file join [file dirname [info script]] rgmii_timing.tcl]
+source $rgmii_timing_library
 
-# Create virtual clock for FPGA RGMII RXCLK input port
-# Edge-aligned input clk. There is no external PHY delay added in clock path
-create_clock -name FPGA_RGMII_RXCLK -period 125MHz [get_ports fpga_rgmii_rx_clk]
-create_clock -name FPGA_RGMII_RXCLK_VIR -period 125MHz
+array unset emac1_rgmii
+array set emac1_rgmii {
+    name                             emac1
+    report_name                      {EMAC1 RGMII}
+    constrain_speeds                 {1000}
+    implementation.edge_relationship same_polarity_ddr
 
-#------------------------------------------------------------------------------
-# Set input delay for FPGA RGMII I/O Interface
-set rxd_to_clk_board_skew_max 0.02
-set rxd_to_clk_board_skew_min -0.02
-set rxctl_to_clk_board_skew_max 0.02
-set rxctl_to_clk_board_skew_min -0.02
+    rx.clock_port                    fpga_rgmii_rx_clk
+    rx.data_ports                    {fpga_rgmii_rxd[0] fpga_rgmii_rxd[1] fpga_rgmii_rxd[2] fpga_rgmii_rxd[3]}
+    rx.control_port                  fpga_rgmii_rx_ctl
+    tx.clock_port                    fpga_rgmii_tx_clk
+    tx.data_ports                    {fpga_rgmii_txd[0] fpga_rgmii_txd[1] fpga_rgmii_txd[2] fpga_rgmii_txd[3]}
+    tx.control_port                  fpga_rgmii_tx_ctl
+    tx.clock_source_pin              ddr_gpio_inst|gpio_0|core|i_loop[0].altera_gpio_bit_i|out_path.out_path_fr.fr_out_data_ddio|dataout
 
-set ext_tco_min 0
-set ext_tco_max 0.5
+    tx.hps_clock.name                emac1_phy_txclk_o_hio
+    tx.hps_clock.source_node         u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_agilex_hps|intel_agilex_5_soc_inst|sm_hps|sundancemesa_hps_inst~int_emac1_clk
+    tx.hps_clock.target_register     u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_agilex_hps|intel_agilex_5_soc_inst|sm_hps|sundancemesa_hps_inst~int_emac1_clk.reg
+    tx.hps_clock.master_clock        int_emac1_clk
+    speed.1000.tx.launch_clock       emac1_phy_txclk_o_hio
+    speed.100.tx.launch_clock        25M_2MUX1_0
+    speed.10.tx.launch_clock         2_5M_2MUX1_0
 
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -max [expr $rxctl_to_clk_board_skew_max + $ext_tco_max] [get_ports fpga_rgmii_rx_ctl]
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -min [expr $rxctl_to_clk_board_skew_min + $ext_tco_min] [get_ports fpga_rgmii_rx_ctl]
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -max [expr $rxctl_to_clk_board_skew_max + $ext_tco_max] [get_ports fpga_rgmii_rx_ctl] -clock_fall -add_delay
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -min [expr $rxctl_to_clk_board_skew_min + $ext_tco_min] [get_ports fpga_rgmii_rx_ctl] -clock_fall -add_delay
+    phy.rx.model                     tco
+    phy.rx.tco_min_ns                -0.5
+    phy.rx.tco_max_ns                0.5
+    phy.tx.model                     setup_hold
+    phy.tx.setup_ns                  -0.9
+    phy.tx.hold_ns                   2.7
 
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -max [expr $rxd_to_clk_board_skew_max + $ext_tco_max] [get_ports fpga_rgmii_rxd[*]]
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -min [expr $rxd_to_clk_board_skew_min + $ext_tco_min] [get_ports fpga_rgmii_rxd[*]]
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -max [expr $rxd_to_clk_board_skew_max + $ext_tco_max] [get_ports fpga_rgmii_rxd[*]] -clock_fall -add_delay
-set_input_delay -clock [get_clocks FPGA_RGMII_RXCLK_VIR]  -source_latency_included -min [expr $rxd_to_clk_board_skew_min + $ext_tco_min] [get_ports fpga_rgmii_rxd[*]] -clock_fall -add_delay
+    board.fpga_rgmii_rxd[0].delay_ns {0.0 0.02}
+    board.fpga_rgmii_rxd[1].delay_ns {0.0 0.02}
+    board.fpga_rgmii_rxd[2].delay_ns {0.0 0.02}
+    board.fpga_rgmii_rxd[3].delay_ns {0.0 0.02}
+    board.fpga_rgmii_rx_ctl.delay_ns {0.0 0.02}
+    board.fpga_rgmii_txd[0].delay_ns {0.0 0.02}
+    board.fpga_rgmii_txd[1].delay_ns {0.0 0.02}
+    board.fpga_rgmii_txd[2].delay_ns {0.0 0.02}
+    board.fpga_rgmii_txd[3].delay_ns {0.0 0.02}
+    board.fpga_rgmii_tx_ctl.delay_ns {0.0 0.02}
+    board.fpga_rgmii_tx_clk.delay_ns {0.0 0.02}
+    board.fpga_rgmii_rx_clk.delay_ns {0.0 0.02}
+}
 
-## Set multicycle to consider the immediate posedge at destination
-set_multicycle_path 0 -setup -end -rise_from [get_clocks FPGA_RGMII_RXCLK_VIR] -rise_to [get_clocks FPGA_RGMII_RXCLK]
-set_multicycle_path 0 -setup -end -fall_from [get_clocks FPGA_RGMII_RXCLK_VIR] -fall_to [get_clocks FPGA_RGMII_RXCLK]
+foreach emac1_speed $emac1_rgmii(constrain_speeds) {
+    rgmii::constrain emac1_rgmii $emac1_speed
+}
 
-set_false_path -fall_from [get_clocks FPGA_RGMII_RXCLK_VIR] -rise_to [get_clocks FPGA_RGMII_RXCLK] -setup
-set_false_path -rise_from [get_clocks FPGA_RGMII_RXCLK_VIR] -fall_to [get_clocks FPGA_RGMII_RXCLK] -setup
-# Hold-only false paths for RGMII RX control/data input ports
-set_false_path -fall_from [get_clocks FPGA_RGMII_RXCLK_VIR] -fall_to [get_clocks FPGA_RGMII_RXCLK] -hold
-set_false_path -fall_from [get_clocks FPGA_RGMII_RXCLK_VIR] -rise_to [get_clocks FPGA_RGMII_RXCLK] -hold
-set_false_path -rise_from [get_clocks FPGA_RGMII_RXCLK_VIR] -rise_to [get_clocks FPGA_RGMII_RXCLK] -hold
-set_false_path -rise_from [get_clocks FPGA_RGMII_RXCLK_VIR] -fall_to [get_clocks FPGA_RGMII_RXCLK] -hold
+# The 10 and 100 Mb/s converter clocks are exclusive with the 1000 Mb/s TX
+# clocks through the library. They are also exclusive with each other.
+set_clock_groups -logically_exclusive \
+    -group [get_clocks 2_5M_2MUX1_0] \
+    -group [get_clocks 25M_2MUX1_0]
 
-set_clock_groups -asynchronous -group {2_5M_2MUX1_0 25M_2MUX1_0} -group {FPGA_RGMII_RXCLK}
+# Those mux clocks are not the PHY RX clock. Keep them asynchronous to the
+# pin clock, which times both the capture and fabric RX logic.
+set_clock_groups -asynchronous \
+    -group [get_clocks {2_5M_2MUX1_0 25M_2MUX1_0}] \
+    -group [get_clocks emac1_rx_1000]
 
-#------------------------------------------------------------------------------
-# Set output delay for FPGA RGMII I/O Interface
-# Set input delay for FPGA RGMII I/O Interface
-set txd_to_clk_board_skew_max 0.02
-set txd_to_clk_board_skew_min -0.02
-set txctl_to_clk_board_skew_max 0.02
-set txctl_to_clk_board_skew_min -0.02
-
-set ext_thold_min -2.7
-set ext_tsetup_min -0.9
-
-create_generated_clock -divide_by 1 -name emac1_phy_txclk_o_hio [get_registers *sundancemesa_hps_inst~int_emac1_clk.reg] -master_clock [get_clocks int_emac1_clk] -source [get_nodes *sundancemesa_hps_inst~int_emac1_clk]
-# create_generated_clock -name rgmii_tx_clk -source [get_pins u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_agilex_hps|intel_agilex_5_soc_inst|sm_hps|sundancemesa_hps_inst|emac1_phy_txclk_o_hio] -master_clock [get_clocks emac1_phy_txclk_o_hio] [get_ports fpga_rgmii_tx_clk]
-
-#create_generated_clock -name rgmii_txpll_clk -source [get_pins u_rgmii_txclk_pll|iopll_0|tennm_ph2_iopll|ref_clk0] -master [get_clocks emac1_phy_txclk_o_hio] [get_pins u_rgmii_txclk_pll|iopll_0|tennm_ph2_iopll|out_clk[0]]
-#create_generated_clock -name rgmii_tx_clk -source [get_pins u_rgmii_txclk_pll|iopll_0|tennm_ph2_iopll|ref_clk0] -master [get_clocks emac1_phy_txclk_o_hio] [get_pins u_rgmii_txclk_pll|iopll_0|tennm_ph2_iopll|out_clk[0]]
-#create_generated_clock -name rgmii_tx_clk -source [get_pins u_rgmii_txclk_pll|iopll_0|tennm_ph2_iopll|out_clk[0]] [get_ports {fpga_rgmii_tx_clk}]
-create_generated_clock -name rgmii_tx_clk -source [get_pins {ddr_gpio_inst|gpio_0|core|i_loop[0].altera_gpio_bit_i|out_path.out_path_fr.fr_out_data_ddio|dataout}] -master_clock [get_clocks emac1_phy_txclk_o_hio] [get_ports {fpga_rgmii_tx_clk}]
-
-set_clock_groups -logically_exclusive -group 2_5M_2MUX1_0 -group 25M_2MUX1_0 -group emac1_phy_txclk_o_hio
-set_clock_groups -asynchronous -group {2_5M_2MUX1_0 25M_2MUX1_0} -group {rgmii_tx_clk}
-
-set_output_delay -clock [get_clocks rgmii_tx_clk] -max [expr $txd_to_clk_board_skew_max + $ext_tsetup_min] [get_ports fpga_rgmii_tx_ctl]
-set_output_delay -clock [get_clocks rgmii_tx_clk] -min [expr $txd_to_clk_board_skew_min + $ext_thold_min]  [get_ports fpga_rgmii_tx_ctl]
-set_output_delay -clock [get_clocks rgmii_tx_clk] -max [expr $txd_to_clk_board_skew_max + $ext_tsetup_min] [get_ports fpga_rgmii_tx_ctl] -clock_fall -add_delay
-set_output_delay -clock [get_clocks rgmii_tx_clk] -min [expr $txd_to_clk_board_skew_min + $ext_thold_min]  [get_ports fpga_rgmii_tx_ctl] -clock_fall -add_delay
-
-set_output_delay -clock [get_clocks rgmii_tx_clk] -max [expr $txd_to_clk_board_skew_max + $ext_tsetup_min] [get_ports fpga_rgmii_txd[*]]
-set_output_delay -clock [get_clocks rgmii_tx_clk] -min [expr $txd_to_clk_board_skew_min + $ext_thold_min]  [get_ports fpga_rgmii_txd[*]]
-set_output_delay -clock [get_clocks rgmii_tx_clk] -max [expr $txd_to_clk_board_skew_max + $ext_tsetup_min] [get_ports fpga_rgmii_txd[*]] -clock_fall -add_delay
-set_output_delay -clock [get_clocks rgmii_tx_clk] -min [expr $txd_to_clk_board_skew_min + $ext_thold_min]  [get_ports fpga_rgmii_txd[*]] -clock_fall -add_delay
-
-set_false_path -setup -rise_from [get_clocks emac1_phy_txclk_o_hio] -fall_to [get_clocks rgmii_tx_clk]
-set_false_path -setup -fall_from [get_clocks emac1_phy_txclk_o_hio] -rise_to [get_clocks rgmii_tx_clk]
-set_false_path -hold  -rise_from [get_clocks emac1_phy_txclk_o_hio] -rise_to [get_clocks rgmii_tx_clk]
-set_false_path -hold  -fall_from [get_clocks emac1_phy_txclk_o_hio] -fall_to [get_clocks rgmii_tx_clk]
-
-set_multicycle_path 0 -setup -end -rise_from [get_clocks emac1_phy_txclk_o_hio] -rise_to [get_clocks rgmii_tx_clk]
-set_multicycle_path 0 -setup -end -fall_from [get_clocks emac1_phy_txclk_o_hio] -fall_to [get_clocks rgmii_tx_clk]
-
+# MDIO/MDC stays outside the RGMII library.
 set_max_skew -to [get_ports "*emac1_md*"] 5
 set_input_delay  -clock [get_clocks emac1_mdc_clk] -source_latency_included -max 20 [get_ports fpga_emac1_mdio]
 set_input_delay  -clock [get_clocks emac1_mdc_clk] -source_latency_included -min 0  [get_ports fpga_emac1_mdio]
+
+proc report_design_timing {} {
+    rgmii::report emac1_rgmii
+}

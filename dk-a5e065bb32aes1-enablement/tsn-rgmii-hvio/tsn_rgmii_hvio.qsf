@@ -25,7 +25,7 @@
 
 # Quartus version assignments
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 24.3.0
-set_global_assignment -name LAST_QUARTUS_VERSION "26.3.0 Pro Edition"
+set_global_assignment -name LAST_QUARTUS_VERSION "26.3.1 Pro Edition"
 
 # Device properties
 set_global_assignment -name FAMILY "Agilex 5"
@@ -48,10 +48,13 @@ set_global_assignment -name IP_SEARCH_PATHS "custom_ip/**/*; ip/fabric_subsys/**
 set_global_assignment -name FLOW_DISABLE_ASSEMBLER ON
 # Disable spawning the Timing Analyzer GUI during the "play button" flow
 set_global_assignment -name FLOW_ENABLE_INTERACTIVE_TIMING_ANALYZER OFF
+
+# Define a custom STA reporting script but still run the default analysis first
+set_global_assignment -name TIMING_ANALYZER_REPORT_SCRIPT tsn_rgmii_hvio_sta_report.tcl
+set_global_assignment -name TIMING_ANALYZER_REPORT_SCRIPT_INCLUDE_DEFAULT_ANALYSIS ON
+
 # Promote pins without location assignments to errors
 set_global_assignment -name PROMOTE_WARNING_TO_ERROR 12677
-# workaround to regenerate HPS EMIF IP and prevent synthesis error
-set_global_assignment -name PROJECT_IP_REGENERATION_POLICY ALWAYS_REGENERATE_IP
 
 # Configuration Assignments
 set_global_assignment -name HPS_DAP_NO_CERTIFICATE on
@@ -303,11 +306,20 @@ set_location_assignment PIN_A39 -to fpga_emac1_mdio
 set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to fpga_emac1_mdio -entity tsn_rgmii_hvio
 set_location_assignment PIN_B26 -to fpga_emac1_mdc
 set_instance_assignment -name IO_STANDARD "1.8-V LVCMOS" -to fpga_emac1_mdc -entity tsn_rgmii_hvio
-set_instance_assignment -name INPUT_DELAY_CHAIN 45 -to fpga_rgmii_rx_ctl -entity tsn_rgmii_hvio
-set_instance_assignment -name INPUT_DELAY_CHAIN 45 -to fpga_rgmii_rxd[0] -entity tsn_rgmii_hvio
-set_instance_assignment -name INPUT_DELAY_CHAIN 45 -to fpga_rgmii_rxd[1] -entity tsn_rgmii_hvio
-set_instance_assignment -name INPUT_DELAY_CHAIN 45 -to fpga_rgmii_rxd[2] -entity tsn_rgmii_hvio
-set_instance_assignment -name INPUT_DELAY_CHAIN 45 -to fpga_rgmii_rxd[3] -entity tsn_rgmii_hvio
+set_instance_assignment -name INPUT_DELAY_CHAIN 6 -to fpga_rgmii_rx_ctl -entity tsn_rgmii_hvio
+set_instance_assignment -name INPUT_DELAY_CHAIN 6 -to fpga_rgmii_rxd[0] -entity tsn_rgmii_hvio
+set_instance_assignment -name INPUT_DELAY_CHAIN 6 -to fpga_rgmii_rxd[1] -entity tsn_rgmii_hvio
+set_instance_assignment -name INPUT_DELAY_CHAIN 6 -to fpga_rgmii_rxd[2] -entity tsn_rgmii_hvio
+set_instance_assignment -name INPUT_DELAY_CHAIN 6 -to fpga_rgmii_rxd[3] -entity tsn_rgmii_hvio
+# BB/ES1 starting taps from PR #1300 B-group values. Refine from rgmii::report
+# ADJUST after fit (tap delay is not linear / fixed).
+set_instance_assignment -name INPUT_DELAY_CHAIN 0 -to fpga_rgmii_rx_clk -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 0 -to fpga_rgmii_tx_clk -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 1 -to fpga_rgmii_txd[0] -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 1 -to fpga_rgmii_txd[1] -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 1 -to fpga_rgmii_txd[2] -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 1 -to fpga_rgmii_txd[3] -entity tsn_rgmii_hvio
+set_instance_assignment -name OUTPUT_DELAY_CHAIN 1 -to fpga_rgmii_tx_ctl -entity tsn_rgmii_hvio
 set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to fpga_rgmii_tx_clk
 set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to fpga_rgmii_txd[0]
 set_instance_assignment -name OUTPUT_TERMINATION "SERIES 40 OHM WITHOUT CALIBRATION" -to fpga_rgmii_txd[1]
@@ -320,8 +332,8 @@ set_instance_assignment -name INPUT_TERMINATION OFF -to fpga_emac1_mdio
 
 # Variant IP source files
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/agilex_hps.ip -tag "vds::hps_subsys"
-set_global_assignment -name IP_FILE src/ip/emif_io96b_hps.ip
 set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/gmii_to_rgmii_converter.ip -tag "vds::hps_subsys"
+set_global_assignment -name VDS_IP_FILE src/vds/hps_subsys/ip/hps_subsys_emif_io96b_ecc_hps.ip -tag "vds::hps_subsys"
 set_global_assignment -name VDS_FILE src/vds/hps_subsys/hps_subsys.vds -tag "vds::hps_subsys"
 
 set_global_assignment -name VDS_IP_FILE src/vds/fabric_subsys/ip/system_clock.ip -tag "vds::fabric_subsys"
@@ -362,6 +374,15 @@ set_global_assignment -name VDS_IP_FILE src/vds/niosv_subsys/ip/niosv_onchip_mem
 set_global_assignment -name VDS_IP_FILE src/vds/niosv_subsys/ip/niosv_pio_in.ip -tag "vds::niosv_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/niosv_subsys/ip/niosv_pio_out.ip -tag "vds::niosv_subsys"
 set_global_assignment -name VDS_IP_FILE src/vds/niosv_subsys/ip/niosv_reset.ip -tag "vds::niosv_subsys"
+
+# Keep only the RGMII_I destination off the global network. The core flops
+# still get promoted, so the pin has to feed RGMII_I.clk_in through the SS
+# clock branch and the core through the clock_to_core lane at the same time.
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from fpga_rgmii_rx_clk -to u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_intel_gmii_to_rgmii_converter|gmii_to_rgmii_converter|rgmii_in1|core|i_loop[0].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity tsn_rgmii_hvio
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from fpga_rgmii_rx_clk -to u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_intel_gmii_to_rgmii_converter|gmii_to_rgmii_converter|rgmii_in4|core|i_loop[0].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity tsn_rgmii_hvio
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from fpga_rgmii_rx_clk -to u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_intel_gmii_to_rgmii_converter|gmii_to_rgmii_converter|rgmii_in4|core|i_loop[1].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity tsn_rgmii_hvio
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from fpga_rgmii_rx_clk -to u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_intel_gmii_to_rgmii_converter|gmii_to_rgmii_converter|rgmii_in4|core|i_loop[2].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity tsn_rgmii_hvio
+set_instance_assignment -name GLOBAL_SIGNAL OFF -from fpga_rgmii_rx_clk -to u_tsn_rgmii_hvio_top|u_shell_subsys|u_hps_subsys|u_intel_gmii_to_rgmii_converter|gmii_to_rgmii_converter|rgmii_in4|core|i_loop[3].altera_gpio_bit_i|input_path.in_path_fr.buffer_data_in_fr_ddio -entity tsn_rgmii_hvio
 
 set_global_assignment -name IP_FILE src/ip/ddr_gpio.ip
 

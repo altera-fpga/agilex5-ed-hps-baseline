@@ -9,3 +9,5 @@ ghrd_*.sof
 *.elf
 *.img
 fsbl_sd.sof
+cmake-linux/
+cmake-*-linux-x86_64*

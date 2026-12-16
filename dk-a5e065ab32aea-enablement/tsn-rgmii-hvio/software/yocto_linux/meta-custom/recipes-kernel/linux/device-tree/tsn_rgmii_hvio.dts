@@ -6,6 +6,8 @@
 #include "socfpga_agilex5_socdk_tsn_cfg2.dts"
 
 &gmac1 {
+    /* TX internal delay on, RX internal delay off. The Marvell 88E1512
+       driver writes page 2 register 21 bit 4 = 1 and bit 5 = 0. */
     phy-mode = "rgmii-txid";
 };
 

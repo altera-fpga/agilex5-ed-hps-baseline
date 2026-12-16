@@ -1,0 +1,10 @@
+config INTEL_SOCFPGA_OCRAM_BOOT
+	bool "Boot Zephyr from HPS OCRAM"
+	depends on BOARD_INTEL_SOCFPGA_AGILEX5_SOCDK
+	help
+	  Enable when Zephyr is loaded into the Agilex5 HPS OCRAM alongside
+	  ATF BL2/BL31. Maps MT_NORMAL regions as Non-Shareable (NSH+WBWA)
+	  to avoid ISH coherency SErrors on the OCRAM controller, uses NSH
+	  for page table walks, and defers D-cache enable to MMU setup.
+
+source "Kconfig.zephyr"

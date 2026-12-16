@@ -14,13 +14,13 @@ Altera and sold by Altera or its authorized distributors.-->
   <ipxact:vendor>Altera Corporation</ipxact:vendor>
   <ipxact:library>fabric_subsys</ipxact:library>
   <ipxact:name>fabric_subsys</ipxact:name>
-  <ipxact:version>26.3</ipxact:version>
+  <ipxact:version>26.3.1</ipxact:version>
   <ipxact:componentInstances></ipxact:componentInstances>
   <ipxact:vendorExtensions>
     <altera:catalog_card_info>
       <altera:name>$${FILENAME}</altera:name>
       <altera:displayName>$${FILENAME}</altera:displayName>
-      <altera:version>26.3.0</altera:version>
+      <altera:version>26.3.1</altera:version>
       <altera:description></altera:description>
       <altera:tags></altera:tags>
       <altera:categories>Systems</altera:categories>
@@ -316,7 +316,7 @@ Altera and sold by Altera or its authorized distributors.-->
                 &lt;suppliedSystemInfos&gt;
                     &lt;entry&gt;
                         &lt;key&gt;CLOCK_DOMAIN&lt;/key&gt;
-                        &lt;value&gt;12&lt;/value&gt;
+                        &lt;value&gt;11&lt;/value&gt;
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;CLOCK_RATE&lt;/key&gt;
@@ -324,7 +324,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;/entry&gt;
                     &lt;entry&gt;
                         &lt;key&gt;RESET_DOMAIN&lt;/key&gt;
-                        &lt;value&gt;12&lt;/value&gt;
+                        &lt;value&gt;11&lt;/value&gt;
                     &lt;/entry&gt;
                 &lt;/suppliedSystemInfos&gt;
                 &lt;consumedSystemInfos/&gt;
@@ -2887,7 +2887,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;s0_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3022,7 +3022,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;s0_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3058,7 +3058,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;s0_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3148,7 +3148,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;s0_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3355,7 +3355,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;m0_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3490,7 +3490,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;m0_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3526,7 +3526,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;m0_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3616,7 +3616,7 @@ Altera and sold by Altera or its authorized distributors.-->
                         &lt;name&gt;m0_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -3912,7 +3912,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;s0_awid&lt;/name&gt;
                     &lt;role&gt;awid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4047,7 +4047,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;s0_bid&lt;/name&gt;
                     &lt;role&gt;bid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4083,7 +4083,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;s0_arid&lt;/name&gt;
                     &lt;role&gt;arid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4173,7 +4173,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;s0_rid&lt;/name&gt;
                     &lt;role&gt;rid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4380,7 +4380,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;m0_awid&lt;/name&gt;
                     &lt;role&gt;awid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4515,7 +4515,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;m0_bid&lt;/name&gt;
                     &lt;role&gt;bid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4551,7 +4551,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;m0_arid&lt;/name&gt;
                     &lt;role&gt;arid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -4641,7 +4641,7 @@ Altera and sold by Altera or its authorized distributors.-->
                     &lt;name&gt;m0_rid&lt;/name&gt;
                     &lt;role&gt;rid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -5283,7 +5283,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;parameterHdlWidth&gt;&lt;/parameterHdlWidth&gt;
         &lt;parameterName&gt;M0_ID_WIDTH&lt;/parameterName&gt;
         &lt;parameterType&gt;java.lang.Integer&lt;/parameterType&gt;
-        &lt;parameterValue&gt;8&lt;/parameterValue&gt;
+        &lt;parameterValue&gt;4&lt;/parameterValue&gt;
     &lt;/hdlParameterDescriptorDefinition&gt;
     &lt;hdlParameterDescriptorDefinition&gt;
         &lt;description&gt;ID Width on Slave Side Interface&lt;/description&gt;
@@ -5292,7 +5292,7 @@ Altera and sold by Altera or its authorized distributors.-->
         &lt;parameterHdlType&gt;POSITIVE&lt;/parameterHdlType&gt;
         &lt;parameterName&gt;S0_ID_WIDTH&lt;/parameterName&gt;
         &lt;parameterType&gt;java.lang.Integer&lt;/parameterType&gt;
-        &lt;parameterValue&gt;8&lt;/parameterValue&gt;
+        &lt;parameterValue&gt;4&lt;/parameterValue&gt;
     &lt;/hdlParameterDescriptorDefinition&gt;
     &lt;hdlParameterDescriptorDefinition&gt;
         &lt;description&gt;Bridge Data Width&lt;/description&gt;
@@ -9639,7 +9639,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -9648,7 +9648,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_awaddr&lt;/name&gt;
                         &lt;role&gt;awaddr&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -9774,7 +9774,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -9810,7 +9810,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -9819,7 +9819,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_araddr&lt;/name&gt;
                         &lt;role&gt;araddr&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -9900,7 +9900,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;s0_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10107,7 +10107,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_awid&lt;/name&gt;
                         &lt;role&gt;awid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10116,7 +10116,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_awaddr&lt;/name&gt;
                         &lt;role&gt;awaddr&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10242,7 +10242,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_bid&lt;/name&gt;
                         &lt;role&gt;bid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10278,7 +10278,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_arid&lt;/name&gt;
                         &lt;role&gt;arid&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10287,7 +10287,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_araddr&lt;/name&gt;
                         &lt;role&gt;araddr&lt;/role&gt;
                         &lt;direction&gt;Output&lt;/direction&gt;
-                        &lt;width&gt;24&lt;/width&gt;
+                        &lt;width&gt;29&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10368,7 +10368,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                         &lt;name&gt;m0_rid&lt;/name&gt;
                         &lt;role&gt;rid&lt;/role&gt;
                         &lt;direction&gt;Input&lt;/direction&gt;
-                        &lt;width&gt;8&lt;/width&gt;
+                        &lt;width&gt;4&lt;/width&gt;
                         &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                         &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                         &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10664,7 +10664,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_awid&lt;/name&gt;
                     &lt;role&gt;awid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10673,7 +10673,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_awaddr&lt;/name&gt;
                     &lt;role&gt;awaddr&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;24&lt;/width&gt;
+                    &lt;width&gt;29&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10799,7 +10799,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_bid&lt;/name&gt;
                     &lt;role&gt;bid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10835,7 +10835,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_arid&lt;/name&gt;
                     &lt;role&gt;arid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10844,7 +10844,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_araddr&lt;/name&gt;
                     &lt;role&gt;araddr&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;24&lt;/width&gt;
+                    &lt;width&gt;29&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -10925,7 +10925,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;s0_rid&lt;/name&gt;
                     &lt;role&gt;rid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11132,7 +11132,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_awid&lt;/name&gt;
                     &lt;role&gt;awid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11141,7 +11141,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_awaddr&lt;/name&gt;
                     &lt;role&gt;awaddr&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;24&lt;/width&gt;
+                    &lt;width&gt;29&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11267,7 +11267,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_bid&lt;/name&gt;
                     &lt;role&gt;bid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11303,7 +11303,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_arid&lt;/name&gt;
                     &lt;role&gt;arid&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11312,7 +11312,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_araddr&lt;/name&gt;
                     &lt;role&gt;araddr&lt;/role&gt;
                     &lt;direction&gt;Output&lt;/direction&gt;
-                    &lt;width&gt;24&lt;/width&gt;
+                    &lt;width&gt;29&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -11393,7 +11393,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
                     &lt;name&gt;m0_rid&lt;/name&gt;
                     &lt;role&gt;rid&lt;/role&gt;
                     &lt;direction&gt;Input&lt;/direction&gt;
-                    &lt;width&gt;8&lt;/width&gt;
+                    &lt;width&gt;4&lt;/width&gt;
                     &lt;lowerBound&gt;0&lt;/lowerBound&gt;
                     &lt;vhdlType&gt;STD_LOGIC_VECTOR&lt;/vhdlType&gt;
                     &lt;terminationValue&gt;0&lt;/terminationValue&gt;
@@ -12035,7 +12035,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
         &lt;parameterHdlWidth&gt;&lt;/parameterHdlWidth&gt;
         &lt;parameterName&gt;M0_ID_WIDTH&lt;/parameterName&gt;
         &lt;parameterType&gt;java.lang.Integer&lt;/parameterType&gt;
-        &lt;parameterValue&gt;8&lt;/parameterValue&gt;
+        &lt;parameterValue&gt;4&lt;/parameterValue&gt;
     &lt;/hdlParameterDescriptorDefinition&gt;
     &lt;hdlParameterDescriptorDefinition&gt;
         &lt;description&gt;ID Width on Slave Side Interface&lt;/description&gt;
@@ -12044,7 +12044,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
         &lt;parameterHdlType&gt;POSITIVE&lt;/parameterHdlType&gt;
         &lt;parameterName&gt;S0_ID_WIDTH&lt;/parameterName&gt;
         &lt;parameterType&gt;java.lang.Integer&lt;/parameterType&gt;
-        &lt;parameterValue&gt;8&lt;/parameterValue&gt;
+        &lt;parameterValue&gt;4&lt;/parameterValue&gt;
     &lt;/hdlParameterDescriptorDefinition&gt;
     &lt;hdlParameterDescriptorDefinition&gt;
         &lt;description&gt;Bridge Data Width&lt;/description&gt;
@@ -12108,7 +12108,7 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
         &lt;parameterHdlType&gt;POSITIVE&lt;/parameterHdlType&gt;
         &lt;parameterName&gt;ADDR_WIDTH&lt;/parameterName&gt;
         &lt;parameterType&gt;java.lang.Integer&lt;/parameterType&gt;
-        &lt;parameterValue&gt;24&lt;/parameterValue&gt;
+        &lt;parameterValue&gt;29&lt;/parameterValue&gt;
     &lt;/hdlParameterDescriptorDefinition&gt;
     &lt;hdlParameterDescriptorDefinition&gt;
         &lt;description&gt;Use AWUSER signal on Slave Side Interface&lt;/description&gt;
@@ -12858,8 +12858,9 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
     &lt;/boundary&gt;
     &lt;originalModuleInfo&gt;
         &lt;className&gt;niosv_subsys&lt;/className&gt;
-        &lt;version&gt;26.3.0&lt;/version&gt;
+        &lt;version&gt;26.3.1&lt;/version&gt;
         &lt;displayName&gt;niosv_subsys&lt;/displayName&gt;
+        &lt;comment&gt;&lt;/comment&gt;
     &lt;/originalModuleInfo&gt;
     &lt;systemInfoParameterDescriptors&gt;
         &lt;descriptors&gt;
@@ -20424,16 +20425,16 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
         <ipxact:busInterfaces>
           <ipxact:busInterface>
             <ipxact:name>u_f2sdram_adapter.axi4_man</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master></ipxact:master>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_onchip_memory.axi_s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_hps2fpga_bridge.m0</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_hps2fpga_bridge.m0">
                 <ipxact:baseAddress>0x0000_0000_0000_0000</ipxact:baseAddress>
@@ -20442,31 +20443,31 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_peripherals_mm_bridge.s0</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_interrupt_latency_counter.avalon_slave</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_system_id.control_slave</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_user_leds.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_user_push_buttons.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_interval_timer.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_lwhps2fpga_bridge.m0</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_lwhps2fpga_bridge.m0">
                 <ipxact:baseAddress>0x0000_0000</ipxact:baseAddress>
@@ -20475,27 +20476,27 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_interrupt_latency_counter.avalon_slave</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_system_id.control_slave</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_user_leds.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_user_push_buttons.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_interval_timer.s1</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_peripherals_mm_bridge.m0</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_peripherals_mm_bridge.m0">
                 <ipxact:baseAddress>0x0000_0100</ipxact:baseAddress>
@@ -20504,11 +20505,11 @@ not. By default, these registers hold a binary value of '0' out of reset. &amp;l
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_f2sdram_adapter.axi4_sub</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="axi4" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="axi4" version="26.3"></ipxact:busType>
           </ipxact:busInterface>
           <ipxact:busInterface>
             <ipxact:name>u_niosv_subsys.f2sdram_address_span_extender</ipxact:name>
-            <ipxact:busType vendor="intel" library="intel" name="avalon" version="26.3"></ipxact:busType>
+            <ipxact:busType vendor="altera" library="altera" name="avalon" version="26.3"></ipxact:busType>
             <ipxact:master>
               <ipxact:addressSpaceRef addressSpaceRef="u_niosv_subsys.f2sdram_address_span_extender">
                 <ipxact:baseAddress>0x0000_0000_0000_0000</ipxact:baseAddress>
